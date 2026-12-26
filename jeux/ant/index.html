@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Ant Academy</title>
+<meta name="claude:search" content="Jeu de gestion d'une fourmilière-école vue en coupe. On creuse des galeries, on place des chambres, on forme les jeunes fourmis à quatre métiers et on tient tête à la colonie rouge. Terre ocre, herbes géantes, sauvegarde automatique. Simulation de colonie, stratégie, ant colony game, dans l'esprit des jeux de fourmis des années 90.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Figtree:wght@400;600;800&display=swap"><link rel="stylesheet" href="kit.css">
+<style>:root{color-scheme:light;--bg:#7a3e1d;--panel:#fff5dc;--ink:#2b1608;--mute:#6b4a32;--main:#3c6325;--onmain:#fff;--hot:#b3261e;--line:#ead8b4;--btn:#f6e3b8;--focus:#ff9f1c;--shade:#2b160866;--veil:#ffe3a6f7;--title:"Titan One","Arial Black",sans-serif;--body:Figtree,system-ui,sans-serif}#title h1{color:#7a2d10}.stats b,.card b{font-weight:400}</style></head><body>
+<canvas id="c" aria-label="Vue en coupe de la fourmilière"></canvas>
+<div id="hud" hidden><div class="stats"><div><b id="h-food"></b><span>Réserves</span></div><div><b id="h-pop"></b><span>Fourmis</span></div><div><b id="h-sav"></b><span>Savoir</span></div><div><b id="h-day"></b><span id="h-year"></span></div></div>
+<div class="speed" role="group" aria-label="Vitesse"><button data-v="0" aria-label="Pause">❚❚</button><button data-v="1" aria-label="Vitesse normale">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></div></div>
+<div id="hint" role="status" hidden></div><div id="toasts" aria-live="polite"></div>
+<section id="sheet" hidden><header><h2></h2><button aria-label="Fermer">×</button></header><div class="in"></div></section>
+<nav id="bar" hidden></nav>
+<section id="title"><h1>Ant<br>Academy</h1><p>Creuse, nourris, instruis. Chaque jeune fourmi choisit son métier à l'école.</p><div class="btns"><button id="cont" class="go" hidden></button><button id="new">Nouvelle partie</button></div><p id="cloud"></p></section>
+<div id="modal" hidden></div>
+<script src="kit.js"></script><script src="game.js"></script></body></html>
