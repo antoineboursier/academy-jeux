@@ -1,0 +1,12 @@
+// Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
+// Genres : n = nouveau, m = amélioré, c = corrigé
+const NEWS = [
+  { n: 5, d: '27 décembre', t: 'Tower prend du sens', j: {
+    tower: [['n', 'Le moral devient une note sur 100, répartie sur 7 besoins. Il peut redescendre, et le jeu dit pourquoi.'], ['n', 'Imprévus à trancher, défis avec prime, usure, énergie et impôts.'], ['n', 'Boulangerie, salon de thé, bar à salades et food court. Les pièces bruyantes peuvent être isolées.'], ['m', 'Tableau de bord avec 8 indicateurs, dont les étages, et un onglet Capacités.']] } },
+  { n: 4, d: '27 décembre', t: 'Des internes qui progressent', j: {
+    hospital: [['n', 'On voit les internes progresser, et le nombre de jours avant leur diplôme.'], ['m', 'Une pièce ou une prime se débloque tous les quelques patients soignés.'], ['m', 'Trois fois moins d’erreurs de diagnostic. Touche la salle pour voir sa fiabilité.']] } },
+  { n: 3, d: '26 décembre', t: 'L’hôpital se construit comme tu veux', j: {
+    hospital: [['c', 'Déplacer une salle ne l’agrandit plus : glisse-la, ou tire sur un rond pour l’agrandir.'], ['n', 'Les meubles et les bancs se déplacent et se tournent.'], ['n', 'On ouvre l’hôpital quand on est prêt, et le jeu dit qui embaucher.'], ['m', 'Les stages ont un effet visible : un éclair, et 40 % plus rapide pendant un jour.'], ['m', 'Moins de fenêtres à la suite.']] } },
+  { n: 2, d: '26 décembre', t: 'Deux jeux de réflexion', j: { fleches: [['n', 'Des niveaux sans fin, tous faisables, et un défi du jour.']], sudoku: [['n', 'Quatre niveaux, notes automatiques et astuces expliquées.']] } },
+  { n: 1, d: '26 décembre', t: 'Academy est née', j: { hospital: [['n', 'Un hôpital-école et ses maladies absurdes.']], tower: [['n', 'Une école dans le ciel.']], ant: [['n', 'Une colonie à nourrir et à instruire.']] } }
+];

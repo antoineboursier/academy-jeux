@@ -21,3 +21,7 @@ Revenir en arrière : redéployer une version précédente depuis Vercel, ou ann
 ## Sauvegardes
 
 Les parties sont dans le navigateur (localStorage), rien n'est envoyé. Garder les clés `hospital`, `tower`, `ant`, `fleches`, `sudoku` et convertir les anciens formats au chargement.
+
+## Nouveautés
+
+À chaque mise en ligne, ajouter une entrée en tête de `app/nouveautes.js` (`n` augmente de 1). Au prochain lancement, l'accueil l'affiche une fois, et les jeux concernés portent l'étiquette « Mis à jour ».
