@@ -23,7 +23,7 @@ main{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto r
 <a class="g w" href="ant/" data-k="ant" style="--c:#6b2a10;--f:'Titan One';background-image:url(ant.webp)"><div><h2>Ant</h2><p>Creuser, nourrir, instruire la colonie.</p><b></b></div></a>
 <h2>Réflexion</h2>
 <a class="g" href="fleches/" data-k="fleches" style="--c:#8f3316;--f:Outfit;background-image:url(fleches.svg)"><div><h2>Flèches</h2><p>Démêler, dans le bon ordre.</p><b></b></div></a>
-<a class="g" href="sudoku/" data-k="sudoku" style="--c:#0b5a56;--f:Outfit;background-image:url(sudoku.svg)"><div><h2>Sudoku</h2><p>Quatre niveaux, astuces expliquées.</p><b></b></div></a>
+<a class="g" href="sudoku/" data-k="sudoku" style="--c:#0b5a56;--f:Outfit;background-image:url(sudoku.svg)"><div><h2>Sudoku</h2><p>Quatre niveaux, et du spectacle.</p><b></b></div></a>
 </main><footer id="foot"><p id="off" role="status">Téléchargement pour le hors ligne…</p></footer>
 <div id="modal" hidden></div><script src="kit.js"></script><script src="nouveautes.js"></script><script>{
 const K = ['hospital', 'tower', 'ant', 'fleches', 'sudoku'], get = () => { const o = {}; for (const k of K) try { const r = JSON.parse(localStorage.getItem(k)); if (r?.s) o[k] = r; } catch {} return o; };
