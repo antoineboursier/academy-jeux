@@ -12,6 +12,7 @@
 .nd{display:grid;grid-template-columns:104px 1fr 48px 44px;align-items:center;gap:8px;font-size:15px}.nd b{text-align:right}.nd p{grid-column:1/-1;margin:-4px 0 8px;font-size:14px;color:var(--mute)}
 .ch{margin:0 0 12px}#sheet .ch header{display:flex;padding:0;gap:8px;align-items:baseline;font-size:15px}.ch header b{margin-left:auto;font:400 18px var(--title)}.ch svg{display:block;width:100%;height:auto;touch-action:pan-y}.ch text{font:13px var(--body);fill:var(--mute)}
 .eff{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:14px;margin-top:3px}.up{color:#175a91}.dn{color:#b02a1a}h3.s{margin:14px 0 6px;font-size:18px}
+#open{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));min-height:52px;padding:10px 24px;font-size:17px;box-shadow:0 3px 0 var(--shade);white-space:nowrap}#open[hidden]{display:none}.card small{color:var(--mute);font-size:13px}
 @media(max-width:520px){#sheet{max-height:56vh}}
 </style></head><body>
 <canvas id="c" aria-label="Vue isométrique de l'hôpital"></canvas>
@@ -19,6 +20,7 @@
 <div class="speed" role="group" aria-label="Vitesse"><button data-v="0" aria-label="Pause">❚❚</button><button data-v="1" aria-label="Vitesse normale">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></div><div class="speed" id="tools"><button id="b-view" data-a="p:view" aria-pressed="false" aria-label="Vues de l'hôpital"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="b-help" data-a="p:help">?<i></i></button></div></div>
 <div id="hint" role="status" hidden></div><div id="toasts" aria-live="polite"></div>
 <section id="sheet" hidden><header><h2></h2><button aria-label="Fermer">×</button></header><div class="in"></div></section>
+<button id="open" class="go" hidden></button>
 <nav id="bar" hidden></nav>
 <section id="title"><h1>Hospital<br>Academy</h1><p>Soigne des maladies qui n'existent pas, avec des internes qui apprennent sur le tas.</p><div class="btns"><button id="cont" class="go" hidden></button><button id="new">Nouvelle partie</button></div><p id="cloud"></p></section>
 <div id="modal" hidden></div>

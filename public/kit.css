@@ -2,7 +2,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 var(--body);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-button{font:600 15px/1.2 var(--body);color:var(--ink);background:var(--btn);border:0;border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
+button{touch-action:manipulation;font:600 15px/1.2 var(--body);color:var(--ink);background:var(--btn);border:0;border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
 button:hover{filter:brightness(1.06)}button:disabled{opacity:.5;cursor:not-allowed;filter:none}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 button.go{background:var(--main);color:var(--onmain)}button.bad{background:var(--hot);color:var(--onhot,#fff)}
