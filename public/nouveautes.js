@@ -1,6 +1,8 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 6, d: '27 décembre', t: 'Le sudoku entre en scène', j: {
+    sudoku: [['n', 'Les belles déductions sont repérées et mises en scène. Plus c’est fort, plus ça se voit.'], ['n', 'Séries, lignes bouclées, chiffres terminés : la grille réagit à chaque étape.'], ['m', 'Trois vies visibles, et un vrai moment à la troisième erreur.'], ['m', 'Astuce et notes automatiques retirées, pavé de chiffres plus discret.']] } },
   { n: 5, d: '27 décembre', t: 'Tower prend du sens', j: {
     tower: [['n', 'Le moral devient une note sur 100, répartie sur 7 besoins. Il peut redescendre, et le jeu dit pourquoi.'], ['n', 'Imprévus à trancher, défis avec prime, usure, énergie et impôts.'], ['n', 'Boulangerie, salon de thé, bar à salades et food court. Les pièces bruyantes peuvent être isolées.'], ['m', 'Tableau de bord avec 8 indicateurs, dont les étages, et un onglet Capacités.']] } },
   { n: 4, d: '27 décembre', t: 'Des internes qui progressent', j: {
