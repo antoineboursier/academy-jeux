@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Flèches</title>
+<meta name="claude:search" content="Jeu de réflexion. Une grille couverte de flèches emmêlées : on touche celles dont la voie est libre pour les faire glisser dehors, dans le bon ordre. Niveaux infinis, défi du jour, trois vies, thème clair ou sombre. Puzzle, arrows, casse-tête, logique.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap"><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="reflex.css">
+<style>:root{--main:light-dark(#b8431f,#ff9d78);--onmain:light-dark(#fff,#3a1206)}#info{display:flex;align-items:center;gap:14px;padding:0 16px 4px;max-width:980px;width:100%;margin:0 auto;min-height:36px}#lives{display:flex;gap:5px}#lives svg{width:22px;height:26px}#left{color:var(--mute);font-size:16px;margin-left:auto}#wrap{flex:1;position:relative;touch-action:none}canvas#c{position:absolute;inset:0;width:100%;height:100%}#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:460px;width:100%;margin:0 auto;padding:4px 10px 12px}</style></head><body>
+<header class="head"><h1>Flèches <small id="lvl"></small></h1><button class="ib" id="b-stat" aria-label="Statistiques"></button><button class="ib" id="b-set" aria-label="Réglages"></button></header>
+<div id="info"><div id="lives" role="img"></div><span id="left"></span></div><div id="wrap"><canvas id="c" tabindex="0" role="application" aria-label="Grille de flèches. Touches gauche et droite pour choisir une flèche, Entrée pour la faire sortir, H pour une astuce."></canvas></div>
+<nav id="tools"><button class="tool" id="t-again"></button><button class="tool" id="t-hint"></button><button class="tool" id="t-day"></button></nav><p id="live" aria-live="polite" style="position:absolute;left:-9999px"></p>
+<div id="toasts" aria-live="polite"></div><section id="title" hidden></section><div id="modal" hidden></div>
+<script src="kit.js"></script><script src="reflex.js"></script><script src="game.js"></script></body></html>

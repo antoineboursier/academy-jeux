@@ -41,11 +41,11 @@ const Kit = {
   async pack(o) { let b = new TextEncoder().encode(JSON.stringify(o)), k = 'r'; if (self.CompressionStream) { b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); k = 'z'; } let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return 'ACADEMY1' + k + btoa(t); },
   async unpack(c) {
     c = c.replace(/\s/g, ''); if (!/^ACADEMY1[rz]/.test(c)) throw 0; let b = Uint8Array.from(atob(c.slice(9)), x => x.charCodeAt(0)); if (c[8] === 'z') b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-    const o = JSON.parse(new TextDecoder().decode(b)), out = {}, safe = (k, v) => typeof v === 'string' ? v.replace(/[<>&"]/g, '') : v; for (const k of ['hospital', 'tower', 'ant']) if (o[k]?.s) { const d = JSON.parse(o[k].s, safe); if (d && typeof d === 'object') out[k] = { t: Date.now(), s: JSON.stringify(d), l: safe('', String(o[k].l || 'partie importée')) }; } return out;
+    const o = JSON.parse(new TextDecoder().decode(b)), out = {}, safe = (k, v) => typeof v === 'string' ? v.replace(/[<>&"]/g, '') : v; for (const k of ['hospital', 'tower', 'ant', 'fleches', 'sudoku']) if (o[k]?.s) { const d = JSON.parse(o[k].s, safe); if (d && typeof d === 'object') out[k] = { t: Date.now(), s: JSON.stringify(d), l: safe('', String(o[k].l || 'partie importée')) }; } return out;
   },
   // get() renvoie {jeu: sauvegarde} ; set(parties) les enregistre
   async transfer(get, set, only) {
-    const mine = get(), names = { hospital: 'Hospital', tower: 'Tower', ant: 'Ant' }, has = Object.keys(mine).length, code = has ? await this.pack(mine) : ''; let found = null;
+    const mine = get(), names = { hospital: 'Hospital', tower: 'Tower', ant: 'Ant', fleches: 'Flèches', sudoku: 'Sudoku' }, has = Object.keys(mine).length, code = has ? await this.pack(mine) : ''; let found = null;
     this.modal('Transférer mes parties', `${has ? '<p>Copie ton code, puis colle-le ici même sur l’autre appareil ou dans l’app Academy.</p><button id="x-copy" class="go">Copier mon code</button>' : ''}<label for="x-in"><b>Coller un code</b></label><textarea id="x-in" rows="3" spellcheck="false" autocomplete="off"></textarea><button id="x-go">Importer</button><p id="x-msg" role="status"></p>`, [['Fermer', () => this.setSpeed(0)]]);
     const say = t => $('#x-msg').textContent = t; if (has) $('#x-copy').onclick = async () => { try { await navigator.clipboard.writeText(code); say('Code copié.'); } catch { $('#x-in').value = code; $('#x-in').select(); say('Copie le code sélectionné ci-dessus.'); } };
     $('#x-in').oninput = () => { found = null; $('#x-go').textContent = 'Importer'; };

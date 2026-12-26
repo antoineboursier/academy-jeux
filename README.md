@@ -1,9 +1,9 @@
 # Academy
 
-Trois jeux de gestion dans une seule app web installable, jouable hors ligne : Hospital, Tower et Ant.
+Une app web installable, sans pub, jouable hors ligne. Gestion : Hospital, Tower et Ant. Réflexion : Flèches et Sudoku.
 
 - `jeux/` : le code de chaque jeu
-- `commun/` : socle partagé (sauvegarde, caméra, interface, sons)
+- `commun/` : socle partagé (`kit` : sauvegarde, caméra, interface, sons ; `reflex` : base des jeux de réflexion)
 - `app/` : menu, icônes, images, service worker
 - `public/` : l'app assemblée, servie telle quelle
 
@@ -20,4 +20,4 @@ Revenir en arrière : redéployer une version précédente depuis Vercel, ou ann
 
 ## Sauvegardes
 
-Les parties sont dans le navigateur (localStorage), rien n'est envoyé. Garder les clés `hospital`, `tower`, `ant` et convertir les anciens formats au chargement.
+Les parties sont dans le navigateur (localStorage), rien n'est envoyé. Garder les clés `hospital`, `tower`, `ant`, `fleches`, `sudoku` et convertir les anciens formats au chargement.

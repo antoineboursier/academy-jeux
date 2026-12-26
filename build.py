@@ -7,14 +7,14 @@ css=''
 for n,w in fonts:
     f=n.lower().replace(' ','-')+'.woff2'; shutil.copy(R+'polices/'+f,D+'fonts/'+f); css+=f"@font-face{{font-family:'{n}';src:url(fonts/{f}) format('woff2');font-weight:{w};font-display:swap}}\n"
 open(D+'fonts.css','w').write(css)
-for f in('kit.js','kit.css'): shutil.copy(R+'commun/'+f,D+f)
+for f in('kit.js','kit.css','reflex.js','reflex.css'): shutil.copy(R+'commun/'+f,D+f)
 for f in glob.glob(R+'app/assets/*'): shutil.copy(f,D)
-for g,c in(('hospital','#f0b56d'),('tower','#8ecae6'),('ant','#7a3e1d')):
+for g,c in(('hospital','#f0b56d'),('tower','#8ecae6'),('ant','#7a3e1d'),('fleches','#b8431f'),('sudoku','#0b6b66')):
     os.makedirs(D+g); shutil.copy(R+'jeux/'+g+'/game.js',D+g+'/game.js'); h=open(R+'jeux/'+g+'/index.html').read()
     h=h.replace('<html lang="fr">','<html lang="fr" data-app="1">'); h,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>','<link rel="stylesheet" href="../fonts.css">',h); assert n==1
-    h=re.sub(r'<meta name="claude:search"[^>]*>\n?','',h).replace('href="kit.css"','href="../kit.css"').replace('src="kit.js"','src="../kit.js"').replace('</title>',f'</title><meta name="robots" content="noindex"><meta name="theme-color" content="{c}"><link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">')
+    h=re.sub(r'<meta name="claude:search"[^>]*>\n?','',h).replace('href="kit.css"','href="../kit.css"').replace('src="kit.js"','src="../kit.js"').replace('href="reflex.css"','href="../reflex.css"').replace('src="reflex.js"','src="../reflex.js"').replace('</title>',f'</title><meta name="robots" content="noindex"><meta name="theme-color" content="{c}"><link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">')
     open(D+g+'/index.html','w').write(h)
-json.dump({'id':'/','name':NOM,'short_name':NOM,'description':'Trois jeux de gestion jouables hors ligne.','lang':'fr','start_url':'./','scope':'./','display':'standalone','background_color':'#16323f','theme_color':'#16323f','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(D+'manifest.webmanifest','w'),ensure_ascii=False)
+json.dump({'id':'/','name':NOM,'short_name':NOM,'description':'Jeux de gestion et de réflexion, sans pub, jouables hors ligne.','lang':'fr','start_url':'./','scope':'./','display':'standalone','background_color':'#16323f','theme_color':'#16323f','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(D+'manifest.webmanifest','w'),ensure_ascii=False)
 open(D+'index.html','w').write(open(R+'app/index.html').read().replace('<title>Academy</title>',f'<title>{NOM}</title>').replace('<h1>Academy</h1>',f'<h1>{NOM}</h1>').replace('content="Academy"',f'content="{NOM}"'))
 fs=sorted(os.path.relpath(p,D) for p in glob.glob(D+'**/*',recursive=True) if os.path.isfile(p)); v=hashlib.sha1(b''.join(open(D+f,'rb').read() for f in fs)).hexdigest()[:10]
 urls=[('./'+f[:-10] if f.endswith('index.html') else f) for f in fs]
