@@ -74,8 +74,8 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 | Jeu | Direction | Règles propres |
 |---|---|---|
 | Tower | Affiche rétro imprimée | 18 encres, aucun relief ni ombre, trame dans le ciel, contour d'encre sur les personnages |
-| Hospital | Isométrique dessiné, chaleureux (à valider) | Univers et personnages à nous |
-| Ant | Sombre et lumineux (à valider) | La lumière montre toujours ce qui se joue |
+| Hospital | Aquarelle isométrique | Pas de contour, ombres violettes, rayons de lumière, haies et feuillages flous, couleurs gaies |
+| Ant | Nuit lumineuse | Seul ce qui compte brille. Une couleur de lumière par chambre et par métier. Plantes et racines en silhouette |
 | Flèches, Sudoku | Sobre | Rien ne distrait de la grille |
 
 ## 5. L'équilibrage
@@ -87,6 +87,8 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 - **Une baisse a une cause visible**, et une action pour y répondre.
 - **On prévient avant de punir** : une canicule est annoncée deux jours avant.
 - **On peut toujours se relever** : une faillite propose une seconde chance.
+- **L'argent sert toujours à quelque chose.** S'il s'accumule, il manque un objectif, une salle ou un gros projet.
+- **Un palier toutes les 3 à 6 minutes** : une salle, une maladie, un objet ou une prime.
 - **On teste avec des parties simulées** avant de mettre en ligne, y compris une ancienne sauvegarde.
 
 ## 6. Accessibilité
