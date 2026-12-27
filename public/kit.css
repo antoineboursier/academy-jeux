@@ -35,7 +35,7 @@ h1,h2,h3{font-family:var(--title);line-height:1.08;margin:0}
 .meter.low i{background:var(--hot)}
 select,input[type=range]{font:16px var(--body);min-height:44px;color:var(--ink)}select{background:var(--btn);border:0;border-radius:12px;padding:0 10px;max-width:100%}
 input[type=range]{width:100%;accent-color:var(--main);margin:0}
-#toasts{position:fixed;left:8px;bottom:calc(82px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;max-width:min(340px,calc(100% - 16px));pointer-events:none}
+#toasts{position:fixed;z-index:30;left:8px;bottom:calc(82px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;max-width:min(340px,calc(100% - 16px));pointer-events:none}
 #toasts div{background:var(--ink);color:var(--panel);border-radius:12px;padding:8px 12px;font-size:14px;animation:tin .25s}#toasts .bad{background:var(--hot);color:var(--onhot,#fff)}#toasts .good{background:var(--main);color:var(--onmain)}
 @keyframes tin{from{transform:translateY(12px);opacity:0}}
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;padding:24px 16px max(28px,env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent 20%,var(--veil) 68%)}
@@ -47,3 +47,5 @@ input[type=range]{width:100%;accent-color:var(--main);margin:0}
 #hint.no{background:var(--hot);color:var(--onhot,#fff)}#bar button{align-content:center;text-align:center}#bar button:disabled{opacity:1;color:var(--mute);filter:saturate(.4) brightness(.93)}
 #title #xfer{background:transparent;text-decoration:underline;text-underline-offset:3px}textarea{font:14px monospace;width:100%;padding:10px;border:2px solid var(--mute);border-radius:12px;background:#fff;color:#1c2b33;-webkit-user-select:text;user-select:text;resize:vertical}#x-msg{min-height:22px;overflow-wrap:anywhere}
 .card img,.row img,#modal img{flex:none;object-fit:contain}
+
+.card .lk{display:flex;gap:4px;align-items:center;color:var(--mute)}.card:disabled{opacity:1}.card:disabled>:not(.lk){opacity:.45}.card.poor .ic{filter:saturate(.35);opacity:.7}.card .sh{color:var(--hot);font-weight:700}.fund{display:block;height:5px;border-radius:3px;background:#0002;margin:2px 0;overflow:hidden}.fund i{display:block;height:100%;background:var(--hot);border-radius:3px}

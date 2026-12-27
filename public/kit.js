@@ -117,6 +117,11 @@ const Kit = {
     if (f) [...document.querySelectorAll('#sheet [data-a]')].find(b => b.dataset.a === f)?.focus({ preventScroll: true });
   },
   close() { this.panel = null; $('#sheet').hidden = true; document.querySelectorAll('#bar button').forEach(b => b.setAttribute('aria-expanded', false)); },
+  // Prix d'une carte : verrou (pas encore débloqué), fonds insuffisants (ce qui manque), ou prix normal
+  price(cost, have, fmt = eur, lock = '', pre = '') {
+    if (lock) return `<em class="lk"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V8c0-6 8-6 8 0v3"/></svg>${lock}</em>`;
+    return cost <= have ? `<em>${pre}${fmt(cost)}</em>` : `<em class="sh">${pre}${fmt(cost)}</em><span class="fund" aria-hidden="true"><i style="width:${Math.round(clamp(have / cost, 0, 1) * 100)}%"></i></span><small class="sh">Il manque ${fmt(Math.ceil(cost - have))}</small>`;
+  },
   modal(title, html, btns) { // btns: [[libellé, fn, classe]]
     const was = this.speed; this.setSpeed(0); const m = $('#modal'); m.hidden = false;
     m.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${esc(title)}</h2>${html}<div class="btns"></div></div>`;
