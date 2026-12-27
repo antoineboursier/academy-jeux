@@ -68,3 +68,10 @@ textarea{font:14px monospace;width:100%;padding:10px;border:2px solid var(--mute
 @media(prefers-reduced-motion:reduce){#tuto .tr,#tuto .ta{animation:none}#tuto .ta.up{transform:rotate(180deg)}}
 
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.nums p{margin:0;text-align:center;font-size:13px;line-height:1.25;color:var(--mute);background:var(--btn);border-radius:12px;padding:8px 2px}.nums b{display:block;font:400 22px var(--title);color:var(--ink)}
+/* Picto au-dessus, un mot dessous */
+.pi{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto;flex:none}
+#modal .btns button{flex:1 1 104px;display:grid;justify-items:center;align-content:center;gap:4px;padding:9px 8px;min-height:62px;line-height:1.2}#modal .btns .two{flex:1 1 100%;grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:12px;padding:10px 14px}
+.reg header{display:flex;align-items:center}.reg h2{flex:1}.reg .rx{min-width:44px;padding:0;background:none}.reg h3{font-size:16px;margin:2px 0 -4px}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tl button{position:relative;display:grid;justify-items:center;align-content:center;gap:5px;min-height:74px;padding:8px 2px;font-size:13px;line-height:1.15}.tl .pi{width:28px;height:28px}
+.tl [aria-pressed=true]{background:var(--main);color:var(--onmain)}.tl [aria-pressed=false]{background:none;box-shadow:inset 0 0 0 2px var(--line);color:var(--mute)}.tl .sw[aria-pressed=false]::after{content:"";position:absolute;left:50%;top:calc(50% - 10px);width:38px;height:3px;margin:-1.5px 0 0 -19px;background:currentColor;border-radius:2px;transform:rotate(-45deg);box-shadow:0 3px 0 var(--panel)}
+#title .th{display:inline-flex;align-items:center;gap:8px}.hm{margin-left:auto}
