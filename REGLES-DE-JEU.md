@@ -120,9 +120,16 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 
 Les règles sans numéro viennent de nos propres tests et des retours d'Antoine et de Charlotte.
 
+## Réglages et boutons
+
+- **Une seule fenêtre Réglages**, la même dans tous les jeux, derrière la roue crantée. Une option ne se trouve nulle part ailleurs.
+- **Une maison** toujours visible ramène à l'accueil des jeux. La partie est enregistrée avant.
+- **Un picto, un mot ou deux dessous.** Les pictos communs sont dans `commun/kit.js` (`Kit.I`). Une option coupée est barrée, pas seulement grisée.
+
 ## Panneaux
 
 - **130 mots au plus** par écran. Au-delà, on coupe en onglets.
+- **On montre le débloqué et le palier suivant, rien d'autre.** Pas de « ??? », pas de total à atteindre, pas d'onglet vide : le reste apparaît quand on y arrive.
 - **Une carte verrouillée ne montre que son nom et sa condition.**
 - **Les chiffres vont en tuiles**, pas en phrases.
 
