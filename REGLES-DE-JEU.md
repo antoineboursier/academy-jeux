@@ -75,7 +75,7 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 |---|---|---|
 | Tower | Affiche rétro imprimée | 18 encres, aucun relief ni ombre, trame dans le ciel, contour d'encre sur les personnages |
 | Hospital | Aquarelle isométrique | Pas de contour, ombres violettes, lumière peinte au sol (jamais d'effet collé à l'écran), haies et feuillages flous, couleurs gaies |
-| Ant | Nuit lumineuse | Seul ce qui compte brille. Une couleur de lumière par chambre et par métier. Plantes et racines en silhouette |
+| Ant | Petite ville de nuit coréenne | Toits de tuiles, papier éclairé, lanternes multicolores. Une couleur par chambre, une tenue par métier. Rien d'effrayant : ni racines, ni insectes réalistes. Tout reste net au zoom |
 | Flèches, Sudoku | Sobre | Rien ne distrait de la grille |
 
 ## 5. L'équilibrage
@@ -119,6 +119,12 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 8. Game Accessibility Guidelines : https://gameaccessibilityguidelines.com/?p=21
 
 Les règles sans numéro viennent de nos propres tests et des retours d'Antoine et de Charlotte.
+
+## Panneaux
+
+- **130 mots au plus** par écran. Au-delà, on coupe en onglets.
+- **Une carte verrouillée ne montre que son nom et sa condition.**
+- **Les chiffres vont en tuiles**, pas en phrases.
 
 ## Son
 
