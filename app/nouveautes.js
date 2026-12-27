@@ -1,6 +1,8 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 8, d: '27 décembre', t: 'Des jauges plus parlantes', j: {
+    tower: [['m', 'Dans Suivi, Capacités : chaque jauge va de « Manque » à « Trop », avec la bonne zone au milieu.'], ['c', 'Dans Suivi, Travaux : une construction n’est plus accusée d’une baisse de moral qui vient d’ailleurs.']] } },
   { n: 7, d: '27 décembre', t: 'Rejouer, et voir ses limites', j: {
     sudoku: [['c', 'Grille finie ? Une nouvelle est proposée sous la grille, au même niveau ou à un autre.']],
     hospital: [['m', 'Une barrière entoure le terrain, et un tracé jaune apparaît quand tu construis.'], ['n', 'Bouton à trois barres : reprendre, nouvelle partie ou tous les jeux. Il est aussi dans Tower et Ant.']],
