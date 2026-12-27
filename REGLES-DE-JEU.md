@@ -75,7 +75,7 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 |---|---|---|
 | Tower | Affiche rétro imprimée | 18 encres, aucun relief ni ombre, trame dans le ciel, contour d'encre sur les personnages |
 | Hospital | Aquarelle isométrique | Pas de contour, ombres violettes, lumière peinte au sol (jamais d'effet collé à l'écran), haies et feuillages flous, couleurs gaies |
-| Ant | Petite ville de nuit coréenne | Toits de tuiles, papier éclairé, lanternes multicolores. Une couleur par chambre, une tenue par métier. Rien d'effrayant : ni racines, ni insectes réalistes. Tout reste net au zoom |
+| Ant | Fourmilière de nuit, touche coréenne | On reste dans une fourmilière : dôme de terre, jardin géant, vraies couches de terre. La Corée se limite aux tenues, aux lanternes et aux cloisons de papier. Une couleur par chambre, une tenue par métier. Au zoom, on traverse de la terre ; les herbes restent en surface. Ni racines, ni insectes réalistes |
 | Flèches, Sudoku | Sobre | Rien ne distrait de la grille |
 
 ## 5. L'équilibrage

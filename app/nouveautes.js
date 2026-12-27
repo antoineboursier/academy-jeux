@@ -1,8 +1,8 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
-  { n: 18, d: '27 décembre', t: 'La ville aux lanternes', j: {
-    ant: [['n', 'La fourmilière devient une petite ville de nuit coréenne : pavillons à toit de tuiles, cerisiers et lanternes partout.'], ['n', 'De toutes nouvelles fourmis, rondes et souriantes, avec une tenue par métier.'], ['m', 'Image nette à tous les zooms, et des plantes en volume au premier plan.']],
+  { n: 19, d: '27 décembre', t: 'La fourmilière aux lanternes', j: {
+    ant: [['n', 'Un vrai dôme de terre dans un jardin géant, la nuit, avec des lanternes et des chambres éclairées inspirées de la Corée.'], ['n', 'De toutes nouvelles fourmis, rondes et souriantes, avec une tenue par métier.'], ['m', 'Image nette à tous les zooms, et des couches de terre qu’on traverse en zoomant.']],
     tower: [['n', 'Quatre saisons de six jours : rentrée, chauffage en hiver, réputation au printemps, canicules en été.'], ['n', 'Défi Tour verte : cinq feuilles sur six donnent un label qui rapporte chaque jour. Dans Étoiles.'], ['m', 'L’onglet Équiper est rangé en trois petits onglets.']],
     hospital: [['m', 'Équipe et Objectifs sont rangés en onglets, avec beaucoup moins de texte.']] } },
   { n: 17, d: '27 décembre', t: 'La grande mise à jour', j: {
