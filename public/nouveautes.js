@@ -1,6 +1,8 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 11, d: '27 décembre', t: 'Tower passe sous presse', j: {
+    tower: [['n', 'Nouveau style d’affiche rétro : dix-huit encres, papiers peints à gros motifs, ciel tramé, enseigne lumineuse la nuit. Ta partie n’a pas bougé.'], ['m', 'Une couleur par famille de pièces : ocre pour les cours, corail pour les repas, bleu canard pour la vie.']] } },
   { n: 10, d: '27 décembre', t: 'Les messages passent dans le jeu', j: {
     tower: [['n', 'Les gains et les pertes s’écrivent là où ils arrivent : +9 repas, −9 moral, +12 loisir… Zoome à midi pour les voir.'], ['n', 'Grandes bannières pour les événements. Tu en as raté une ? Le Journal est dans le bouton à trois barres.'], ['n', 'Marre des mêmes imprévus ? Contrat des cuisiniers, plomberie neuve, panneaux solaires : cher, mais réglé pour de bon. Dans Pièces, Équiper.']],
     hospital: [['n', '+1 soigné, −2 réputation : les chiffres apparaissent au-dessus des patients. Bannières et Journal aussi.']],

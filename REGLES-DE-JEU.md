@@ -66,7 +66,17 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 - **Une couleur par famille** de pièces, la même partout.
 - **Aplats plutôt que détails.** Trop de détails fatigue et ralentit le téléphone (retour d'Antoine).
 - **Une ambiance par jeu** : police de titre, palette et ton propres. La mécanique des messages, elle, est commune.
+- **Le motif est large, l'aplat est franc.** Sur un petit écran, un détail fin devient du bruit. Trame et motifs seulement sur les grandes surfaces.
 - **Des univers à nous.** On s'inspire des mécaniques, jamais des personnages, images ou noms d'un autre jeu.
+
+### Un style par jeu
+
+| Jeu | Direction | Règles propres |
+|---|---|---|
+| Tower | Affiche rétro imprimée | 18 encres, aucun relief ni ombre, trame dans le ciel, contour d'encre sur les personnages |
+| Hospital | Isométrique dessiné, chaleureux (à valider) | Univers et personnages à nous |
+| Ant | Sombre et lumineux (à valider) | La lumière montre toujours ce qui se joue |
+| Flèches, Sudoku | Sobre | Rien ne distrait de la grille |
 
 ## 5. L'équilibrage
 
