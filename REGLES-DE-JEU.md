@@ -119,3 +119,11 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 8. Game Accessibility Guidelines : https://gameaccessibilityguidelines.com/?p=21
 
 Les règles sans numéro viennent de nos propres tests et des retours d'Antoine et de Charlotte.
+
+## Tuto
+
+- **Une consigne à la fois**, 20 mots au plus, lisible à 9 ans. Une flèche montre la prochaine chose à toucher.
+- **On apprend en jouant** : le tuto construit la vraie partie, et se termine par un petit cadeau.
+- **Le temps s'arrête** quand il faut choisir ou poser.
+- **On peut toujours passer**, et le revoir depuis le menu.
+- **Test obligatoire** : un robot qui ne suit que la flèche doit arriver au bout.

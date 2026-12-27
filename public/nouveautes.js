@@ -1,6 +1,8 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 16, d: '27 décembre', t: 'On t’explique tout', j: {
+    hospital: [['n', 'Un tuto guidé au début de chaque partie : une consigne à la fois, une flèche sur la prochaine chose à toucher. À revoir quand tu veux, dans le menu ☰.']], tower: [['n', 'Un tuto guidé au début de chaque partie : une consigne à la fois, une flèche sur la prochaine chose à toucher. À revoir quand tu veux, dans le menu ☰.']], ant: [['n', 'Un tuto guidé au début de chaque partie : une consigne à la fois, une flèche sur la prochaine chose à toucher. À revoir quand tu veux, dans le menu ☰.']] } },
   { n: 15, d: '27 décembre', t: 'Hospital voit grand', j: {
     hospital: [['n', 'Tout nouveau style : couleurs aquarelle, lumière du matin, haies et cerisiers.'], ['n', '5 salles de soin et 12 maladies de plus, de la fièvre du samedi soir à la lévitation.'], ['n', 'De quoi dépenser : 8 grands projets, 4 agrandissements du terrain, 3 étoiles d’équipement par salle.'], ['n', 'Un onglet Objets, avec horloge, radio, ventilateur… Chacun s’améliore deux fois : touche-le une fois posé.'], ['m', 'Le labo ouvre de nouvelles salles de soin en avance et améliore les traitements.'], ['m', 'Trois étapes de plus, et un déblocage toutes les 2 ou 3 minutes.']] } },
   { n: 14, d: '27 décembre', t: 'Flèches se corse', j: {
