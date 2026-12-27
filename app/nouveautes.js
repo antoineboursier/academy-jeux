@@ -1,6 +1,8 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 14, d: '27 décembre', t: 'Flèches se corse', j: {
+    fleches: [['m', 'La difficulté monte vraiment : grilles jusqu’à 28 × 38, plus de cent flèches, et de moins en moins de départs possibles. Un pic tous les 5 niveaux.'], ['n', 'Zoome et promène-toi à deux doigts. « Tout voir » revient à la grille entière.'], ['m', 'Sur une grande grille, un toucher de loin zoome au lieu de te coûter une goutte.']] } },
   { n: 13, d: '27 décembre', t: 'Ant s’illumine', j: {
     ant: [['n', 'Tout nouveau décor : terre bleu nuit, chaque chambre a sa lumière, et creuser fait reculer l’ombre.'], ['n', 'Les fourmis ont été entièrement redessinées. Le métier se voit : lanterne dorée, foulard, fleur ou casque-feuille.']] } },
   { n: 12, d: '27 décembre', t: 'Hospital passe la vitesse supérieure', j: {
