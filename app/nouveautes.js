@@ -1,6 +1,8 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 15, d: '27 décembre', t: 'Hospital voit grand', j: {
+    hospital: [['n', 'Tout nouveau style : couleurs aquarelle, lumière du matin, haies et cerisiers.'], ['n', '5 salles de soin et 12 maladies de plus, de la fièvre du samedi soir à la lévitation.'], ['n', 'De quoi dépenser : 8 grands projets, 4 agrandissements du terrain, 3 étoiles d’équipement par salle.'], ['n', 'Un onglet Objets, avec horloge, radio, ventilateur… Chacun s’améliore deux fois : touche-le une fois posé.'], ['m', 'Le labo ouvre de nouvelles salles de soin en avance et améliore les traitements.'], ['m', 'Trois étapes de plus, et un déblocage toutes les 2 ou 3 minutes.']] } },
   { n: 14, d: '27 décembre', t: 'Flèches se corse', j: {
     fleches: [['m', 'La difficulté monte vraiment : grilles jusqu’à 28 × 38, plus de cent flèches, et de moins en moins de départs possibles. Un pic tous les 5 niveaux.'], ['n', 'Zoome et promène-toi à deux doigts. « Tout voir » revient à la grille entière.'], ['m', 'Sur une grande grille, un toucher de loin zoome au lieu de te coûter une goutte.']] } },
   { n: 13, d: '27 décembre', t: 'Ant s’illumine', j: {
