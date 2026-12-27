@@ -1,6 +1,11 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 17, d: '27 décembre', t: 'La grande mise à jour', j: {
+    hospital: [['n', 'Une vraie voix pour les annonces, et plus de 30 nouvelles bêtises de la direction.'], ['n', 'Des sons propres à chaque pièce : approche-toi pour les entendre. Réglable dans Suivi, Comptes.'], ['n', 'Ton terrain s’agrandit gratuitement en passant certaines étapes.'], ['m', 'Fini les rayons de lumière. Le labo arrive plus tôt, et les patients deviennent plus exigeants à chaque étape.']],
+    tower: [['n', 'Déplace une pièce au lieu de la démolir, pour un cinquième de son prix.'], ['n', 'Chaque étoile élargit un peu ton terrain, et une prime tombe tous les 20 étudiants.'], ['m', 'Les étoiles demandent moins d’étudiants.']],
+    ant: [['n', 'L’aventure continue après le nid rouge : hiver, étable à pucerons, bibliothèque, foyer et salle d’envol pour fonder d’autres colonies.'], ['n', 'Chaque chambre s’améliore jusqu’à trois étoiles, et trois nouvelles recherches donnent un usage au savoir.']],
+    fleches: [['m', 'Bien plus dur : des flèches longues et emmêlées, et plus de piles qui partent d’un coup. La grille en cours repart du début.']] } },
   { n: 16, d: '27 décembre', t: 'On t’explique tout', j: {
     hospital: [['n', 'Un tuto guidé au début de chaque partie : une consigne à la fois, une flèche sur la prochaine chose à toucher. À revoir quand tu veux, dans le menu ☰.']], tower: [['n', 'Un tuto guidé au début de chaque partie : une consigne à la fois, une flèche sur la prochaine chose à toucher. À revoir quand tu veux, dans le menu ☰.']], ant: [['n', 'Un tuto guidé au début de chaque partie : une consigne à la fois, une flèche sur la prochaine chose à toucher. À revoir quand tu veux, dans le menu ☰.']] } },
   { n: 15, d: '27 décembre', t: 'Hospital voit grand', j: {

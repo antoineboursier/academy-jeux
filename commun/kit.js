@@ -4,7 +4,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const pick = a => a[Math.random() * a.length | 0];
-const eur = n => Math.round(n).toLocaleString('fr-FR') + ' €';
+const eur = n => Math.round(n).toLocaleString('fr-FR') + '\u00a0€';
 
 const Kit = {
   // ---------- Sauvegarde ----------
@@ -36,23 +36,6 @@ const Kit = {
         this.doc.set(rec).then(() => { this.cloud = rec; this.err = 0; }, e => { this.err = 1; console.warn('cloud', e); }).finally(() => this.busy = false);
       }
     }
-  },
-  // ---------- Transfert : un code à copier, contenant une ou plusieurs parties ----------
-  async pack(o) { let b = new TextEncoder().encode(JSON.stringify(o)), k = 'r'; if (self.CompressionStream) { b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); k = 'z'; } let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return 'ACADEMY1' + k + btoa(t); },
-  async unpack(c) {
-    c = c.replace(/\s/g, ''); if (!/^ACADEMY1[rz]/.test(c)) throw 0; let b = Uint8Array.from(atob(c.slice(9)), x => x.charCodeAt(0)); if (c[8] === 'z') b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-    const o = JSON.parse(new TextDecoder().decode(b)), out = {}, safe = (k, v) => typeof v === 'string' ? v.replace(/[<>&"]/g, '') : v; for (const k of ['hospital', 'tower', 'ant', 'fleches', 'sudoku']) if (o[k]?.s) { const d = JSON.parse(o[k].s, safe); if (d && typeof d === 'object') out[k] = { t: Date.now(), s: JSON.stringify(d), l: safe('', String(o[k].l || 'partie importée')) }; } return out;
-  },
-  // get() renvoie {jeu: sauvegarde} ; set(parties) les enregistre
-  async transfer(get, set, only) {
-    const mine = get(), names = { hospital: 'Hospital', tower: 'Tower', ant: 'Ant', fleches: 'Flèches', sudoku: 'Sudoku' }, has = Object.keys(mine).length, code = has ? await this.pack(mine) : ''; let found = null;
-    this.modal('Transférer mes parties', `${has ? '<p>Copie ton code, puis colle-le ici même sur l’autre appareil ou dans l’app Academy.</p><button id="x-copy" class="go">Copier mon code</button>' : ''}<label for="x-in"><b>Coller un code</b></label><textarea id="x-in" rows="3" spellcheck="false" autocomplete="off"></textarea><button id="x-go">Importer</button><p id="x-msg" role="status"></p>`, [['Fermer', () => this.setSpeed(0)]]);
-    const say = t => $('#x-msg').textContent = t; if (has) $('#x-copy').onclick = async () => { try { await navigator.clipboard.writeText(code); say('Code copié.'); } catch { $('#x-in').value = code; $('#x-in').select(); say('Copie le code sélectionné ci-dessus.'); } };
-    $('#x-in').oninput = () => { found = null; $('#x-go').textContent = 'Importer'; };
-    $('#x-go').onclick = async () => {
-      if (found) { set(found); $('#modal').hidden = true; return; }
-      try { const o = await this.unpack($('#x-in').value); if (only) for (const k in o) if (k !== only) delete o[k]; const l = Object.keys(o); if (!l.length) throw 0; const old = l.filter(k => mine[k]); found = o; say(`Trouvé : ${l.map(k => `${names[k]} (${o[k].l})`).join(', ')}. ${old.length ? 'Ta partie actuelle de ' + old.map(k => names[k]).join(' et ') + ' sera remplacée.' : ''}`); $('#x-go').textContent = old.length ? 'Remplacer et importer' : 'Confirmer'; } catch { found = null; say(only ? 'Ce code n’est pas valable pour ce jeu.' : 'Ce code n’est pas valable. Vérifie qu’il est complet.'); }
-    };
   },
   // ---------- Caméra ----------
   cam: { x: 0, y: 0, z: 1, min: .4, max: 2.6 },
@@ -197,13 +180,12 @@ const Kit = {
       if (S.cloud && S.cloud.t > base) { const o = parse(S.cloud), c = S.cloud; if (o) return this.modal('Partie plus récente trouvée', `<p>Une partie jouée sur un autre appareil est plus avancée : ${esc(G.resume(o))}.</p>`, [['Reprendre celle-là', () => { G.load(o); base = c.t; S.allow = true; G.started?.(true); }, 'go'], ['Garder celle en cours', () => { S.allow = true; }]]); }
       S.allow = true;
     };
-    { const b = document.createElement('button'); b.id = 'xfer'; b.textContent = 'Transférer ma partie'; $('#title .btns').append(b); b.onclick = () => this.transfer(() => { const r = S.best(); return r && parse(r) ? { [G.key]: { l: G.resume(parse(r)), ...r } } : {}; }, o => { try { localStorage.setItem(G.key, JSON.stringify(o[G.key])); } catch {} title(); }, G.key); }
     if (app) { // dans l'app : retour au menu, avec sauvegarde
 const home = () => { save(true); location.href = '../'; };
       const b = document.createElement('button'); b.textContent = 'Menu'; b.onclick = home; $('#title .btns').append(b);
     }
     // Menu de la partie : reprendre, recommencer, sortir. Le même dans tous les jeux de gestion
-    this.askNew = () => this.modal('Nouvelle partie ?', '<p>La partie en cours sera effacée. Tu peux d’abord la garder avec un code, dans « Transférer ».</p>', [['Garder ma partie', null, 'go'], ['Tout recommencer', () => this.restart(), 'bad']]);
+    this.askNew = () => this.modal('Nouvelle partie ?', '<p>La partie en cours sera effacée pour de bon.</p>', [['Garder ma partie', null, 'go'], ['Tout recommencer', () => this.restart(), 'bad']]);
     { const h = document.createElement('div'); h.className = 'speed'; h.innerHTML = '<button aria-label="Menu de la partie"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'; $('#hud .speed').before(h);
       h.firstChild.onclick = () => { save(true); const r = S.best(), o = r && parse(r); this.modal('Partie en cours', `<p>${o ? esc(G.resume(o)) + '. ' : ''}Elle est sauvegardée.</p>`, [['Reprendre', null, 'go'], ['Journal', () => this.journal()], ...(G.tuto ? [['Tuto', () => G.tuto()]] : []), ['Nouvelle partie', this.askNew], ...(document.documentElement.dataset.app ? [['Tous les jeux', () => { save(true); location.href = '../'; }]] : [])]); }; }
     $('#cont').onclick = () => start(S.best());
