@@ -10,7 +10,7 @@ open(D+'fonts.css','w').write(css)
 for f in('kit.js','kit.css','reflex.js','reflex.css'): shutil.copy(R+'commun/'+f,D+f)
 for f in glob.glob(R+'app/assets/*'): shutil.copy(f,D)
 shutil.copy(R+'app/nouveautes.js',D)
-for g,c in(('hospital','#f0b56d'),('tower','#a9cfc4'),('ant','#070b22'),('fleches','#b8431f'),('sudoku','#0b6b66')):
+for g,c in(('hospital','#a4d86a'),('tower','#a9cfc4'),('ant','#070b22'),('fleches','#b8431f'),('sudoku','#0b6b66')):
     os.makedirs(D+g); shutil.copy(R+'jeux/'+g+'/game.js',D+g+'/game.js'); h=open(R+'jeux/'+g+'/index.html').read()
     h=h.replace('<html lang="fr">','<html lang="fr" data-app="1">'); h,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>','<link rel="stylesheet" href="../fonts.css">',h); assert n==1
     h=re.sub(r'<meta name="claude:search"[^>]*>\n?','',h).replace('href="kit.css"','href="../kit.css"').replace('src="kit.js"','src="../kit.js"').replace('href="reflex.css"','href="../reflex.css"').replace('src="reflex.js"','src="../reflex.js"').replace('</title>',f'</title><meta name="robots" content="noindex"><meta name="theme-color" content="{c}"><link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">')
