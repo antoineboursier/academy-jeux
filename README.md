@@ -25,3 +25,7 @@ Les parties sont dans le navigateur (localStorage), rien n'est envoyé. Garder l
 ## Nouveautés
 
 À chaque mise en ligne, ajouter une entrée en tête de `app/nouveautes.js` (`n` augmente de 1). Au prochain lancement, l'accueil l'affiche une fois, et les jeux concernés portent l'étiquette « Mis à jour ».
+
+## Règles de jeu
+
+Lire `REGLES-DE-JEU.md` avant de toucher à l'interface, aux messages ou au graphisme.

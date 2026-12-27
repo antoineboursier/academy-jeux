@@ -102,7 +102,31 @@ const Kit = {
   // ---------- Interface ----------
   speed: 0,
   setSpeed(v) { this.speed = v; document.querySelectorAll('.speed [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == v)); },
-  toast(msg, cls = '') { const d = document.createElement('div'); d.className = cls; d.textContent = msg; const T = $('#toasts'); T.append(d); while (T.children.length > 3) T.firstChild.remove(); setTimeout(() => d.remove(), 5200); },
+// ---------- Messages de jeu (règles dans REGLES-DE-JEU.md) ----------
+  // pop : dans le décor, là où ça se passe. gain : vers un compteur. banner : événement. say : sous-titre. no : refus, sous le doigt.
+  fxs: [], fxq: [], jrn: [], ptr: { x: 0, y: 0, t: -9e9 }, calm: () => matchMedia('(prefers-reduced-motion:reduce)').matches,
+  lay(id) { let e = document.getElementById(id); if (!e) { e = document.createElement('div'); e.id = id; const m = $('#modal'), c = id === 'kw' && $('#hud'); (c || m).before(e); if (id === 'kl') e.setAttribute('role', 'status'); } return e; },
+  off() { return document.hidden || $('#title') && !$('#title').hidden; },
+  jot(m, c = '') { if (this.off()) return; this.jrn.unshift({ d: this.G?.stamp?.() || '', m, c }); this.jrn.length = Math.min(this.jrn.length, 40); },
+  live(m) { this.lay('kl').textContent = m; },
+  num: t => { const m = /^([+−])(\d(?:[\d\s\u202f\u00a0]*\d)?(?:,\d+)?)(.*)$/.exec(t); return m && [(m[1] === '−' ? -1 : 1) * parseFloat(m[2].replace(/[\s\u202f\u00a0]/g, '').replace(',', '.')), m[3]]; },
+  pop(x, y, t, k = 'good', wait = 0) {
+    if (this.off()) return; if (wait) return void setTimeout(() => this.pop(x, y, t, k), wait); const now = performance.now(), n = this.num(t);
+    if (n) for (const f of this.fxs) { const o = f.n; if (o && o[1] === n[1] && f.k === k && now - f.t0 < 900 && Math.hypot(f.x - x, f.y - y) < 60) { o[0] += n[0]; const v = Math.round(Math.abs(o[0]) * 10) / 10; f.e.firstChild.textContent = (o[0] < 0 ? '−' : '+') + v.toLocaleString('fr-FR') + o[1]; f.t0 = now; return; } } // mêmes gains au même endroit : on additionne
+    if (this.fxs.length > 9) this.fxs.shift().e.remove(); const e = document.createElement('div'); e.className = 'pop ' + k; e.innerHTML = `<span>${esc(t)}</span>`; this.lay('kw').append(e); for (const f of this.fxs) if (Math.hypot(f.x - x, f.y - y) < 50) f.up += 24; this.fxs.push({ x, y, k, n, e, t0: now, up: 0, u: 0 }); // le nouveau pousse les anciens vers le haut
+  },
+  drawFx(now) { const c = this.cam, calm = this.calm(); this.fxs = this.fxs.filter(f => { const a = (now - f.t0) / 1700, X = (f.x - c.x) * c.z + innerWidth / 2, Y = (f.y - c.y) * c.z + innerHeight / 2; if (a >= 1 || X < -60 || X > innerWidth + 60 || Y < 0 || Y > innerHeight) { f.e.remove(); return false; } f.e.style.transform = `translate(${clamp(X, 60, innerWidth - 60)}px,${Y - (f.u += (f.up - f.u) * (calm ? 1 : .25)) - (calm ? 0 : a * 38)}px)`; f.e.style.opacity = a > .7 ? (1 - a) / .3 : 1; return true; }); },
+  gain(sel, t, k = 'good') {
+    if (this.off()) return; const h = $(sel); if (!h) return; const L = this.lay('kh'), n = [...L.children].filter(e => e.dataset.s === sel).length; if (n > 3) return; const e = document.createElement('div'); e.className = 'pop gn ' + k; e.dataset.s = sel; e.innerHTML = `<span>${esc(t)}</span>`; L.append(e);
+    const r = (h.closest('.stats div') || h).getBoundingClientRect(), w = e.offsetWidth / 2, x = clamp(r.left + r.width / 2, w + 6, innerWidth - w - 6); e.style.left = x + 'px'; const base = $('#hud').getBoundingClientRect().bottom + 8; e.style.top = base + 'px'; e.style.setProperty('--fly', r.bottom - base - 30 + 'px'); e.style.animationDelay = n * 700 + 'ms';
+    setTimeout(() => { const b = h.closest('.stats div') || h; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }, n * 700 + 1500); setTimeout(() => e.remove(), n * 700 + 1900);
+  },
+  banner(t, sub = '', k = '') { if (this.off()) return; this.jot(t + (sub ? (/[!?.]$/.test(t) ? ' ' : '. ') + sub : ''), k); if (this.fxq.length < 4) this.fxq.push([t, sub, k]); if (this.fxq.length === 1) this.nextB(); },
+  nextB() { const q = this.fxq[0]; if (!q) return; if (!$('#modal').hidden) return void setTimeout(() => this.nextB(), 500); const [t, sub, k] = q, e = document.createElement('div'); e.className = 'bnr ' + k; e.innerHTML = `<b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`; this.lay('kh').append(e); this.live(t + '. ' + sub); setTimeout(() => e.classList.add('bye'), 1900 + sub.length * 40); setTimeout(() => { e.remove(); this.fxq.shift(); this.nextB(); }, 2200 + sub.length * 40); },
+  say(m, k = '') { if (this.off()) return; this.jot(m, k); this.live(m); const L = this.lay('kh'); L.querySelectorAll('.sub').forEach(o => o.remove()); const e = document.createElement('div'), s = $('#sheet'), o = s && !s.hidden; e.className = 'sub ' + k; e.innerHTML = `<span>${esc(m)}</span>`; if (o) e.style.bottom = innerHeight - s.getBoundingClientRect().top + 8 + 'px'; L.append(e); setTimeout(() => e.remove(), 1800 + m.length * 50); },
+  no(m) { this.live(m); const L = this.lay('kh'), p = this.ptr; L.querySelectorAll('.nope').forEach(o => o.remove()); const e = document.createElement('div'); e.className = 'pop nope bad'; e.innerHTML = `<span>${esc(m)}</span>`; L.append(e); const w = e.offsetWidth / 2, h = e.offsetHeight; e.style.left = clamp(p.x, w + 8, innerWidth - w - 8) + 'px'; e.style.top = Math.max(120, p.y - h - 26) + 'px'; const b = p.el?.closest?.('button'); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } setTimeout(() => e.remove(), 1500 + m.length * 40); },
+  toast(m, k = '') { k === 'bad' && performance.now() - this.ptr.t < 500 ? this.no(m) : this.say(m, k); },
+  journal() { this.modal('Journal', this.jrn.length ? `<div class="jr">${this.jrn.map(o => `<p class="${o.c}"><small>${esc(o.d)}</small>${esc(o.m)}</p>`).join('')}</div>` : '<p>Rien à raconter pour le moment. Les événements de ta partie apparaîtront ici.</p>', [['Fermer', null, 'go']]); },
   panel: null,
   // render() renvoie le HTML ; le panneau se rafraîchit tout seul quand son contenu change
   sheet(id, title, render) {
@@ -125,7 +149,7 @@ const Kit = {
   modal(title, html, btns) { // btns: [[libellé, fn, classe]]
     const was = this.speed; this.setSpeed(0); const m = $('#modal'); m.hidden = false;
     m.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${esc(title)}</h2>${html}<div class="btns"></div></div>`;
-    btns.forEach(([t, f, c = '']) => { const b = document.createElement('button'); b.textContent = t; b.className = c; b.onclick = () => { m.hidden = true; this.setSpeed(was || 1); f?.(); }; m.querySelector('.btns').append(b); });
+    btns.forEach(([t, f, c = '', sub = '', ko]) => { const b = document.createElement('button'); b.textContent = t; b.className = c; if (sub) { b.classList.add('two'); const s = document.createElement('small'); s.textContent = sub; b.append(s); } b.disabled = !!ko; b.onclick = () => { m.hidden = true; this.setSpeed(was || 1); f?.(); }; m.querySelector('.btns').append(b); });
     m.querySelector('button').focus();
   },
   // ---------- Sons ----------
@@ -142,7 +166,7 @@ const Kit = {
   boot(G) {
     const cv = $('#c'), ctx = cv.getContext('2d'); let W, H, D;
     const size = () => { D = Math.min(devicePixelRatio || 1, this.q); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; }; size(); addEventListener('resize', size);
-    const S = this.store, app = document.documentElement.dataset.app; let playing = false, base = 0; S.label = o => G.resume(o);
+    this.G = G; const S = this.store, app = document.documentElement.dataset.app; let playing = false, base = 0; S.label = o => G.resume(o);
     const save = f => { if (playing && !G.over?.()) S.put(G.dump(), f); };
     const parse = r => { try { return JSON.parse(r.s); } catch { return null; } };
     const start = rec => { const o = rec && parse(rec); base = rec?.t || 0; if (o) G.load(o); else { G.fresh(); if (S.state !== 'attente') S.allow = true; } playing = true; S.allow = S.state !== 'attente'; $('#title').hidden = true; $('#hud').hidden = $('#bar').hidden = false; this.close(); this.setSpeed(1); G.started?.(!!o); save(); };
@@ -165,7 +189,7 @@ const home = () => { save(true); location.href = '../'; };
     // Menu de la partie : reprendre, recommencer, sortir. Le même dans tous les jeux de gestion
     this.askNew = () => this.modal('Nouvelle partie ?', '<p>La partie en cours sera effacée. Tu peux d’abord la garder avec un code, dans « Transférer ».</p>', [['Garder ma partie', null, 'go'], ['Tout recommencer', () => this.restart(), 'bad']]);
     { const h = document.createElement('div'); h.className = 'speed'; h.innerHTML = '<button aria-label="Menu de la partie"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'; $('#hud .speed').before(h);
-      h.firstChild.onclick = () => { save(true); const r = S.best(), o = r && parse(r); this.modal('Partie en cours', `<p>${o ? esc(G.resume(o)) + '. ' : ''}Elle est sauvegardée.</p>`, [['Reprendre', null, 'go'], ['Nouvelle partie', this.askNew], ...(document.documentElement.dataset.app ? [['Tous les jeux', () => { save(true); location.href = '../'; }]] : [])]); }; }
+      h.firstChild.onclick = () => { save(true); const r = S.best(), o = r && parse(r); this.modal('Partie en cours', `<p>${o ? esc(G.resume(o)) + '. ' : ''}Elle est sauvegardée.</p>`, [['Reprendre', null, 'go'], ['Journal', () => this.journal()], ['Nouvelle partie', this.askNew], ...(document.documentElement.dataset.app ? [['Tous les jeux', () => { save(true); location.href = '../'; }]] : [])]); }; }
     $('#cont').onclick = () => start(S.best());
     $('#new').onclick = () => { const r = S.best(); if (r && parse(r)) this.modal('Nouvelle partie ?', '<p>Ta partie enregistrée sera remplacée.</p>', [['Garder ma partie', () => this.setSpeed(0)], ['Tout recommencer', () => start(null), 'bad']]); else start(null); };
     document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && b.tagName !== 'SELECT' && b.tagName !== 'INPUT') { G.act(b.dataset.a, b); this.refresh(true); } });
@@ -183,7 +207,7 @@ const home = () => { save(true); location.href = '../'; };
       requestAnimationFrame(frame); const raw = now - last, el = Math.min(.1, raw / 1000); last = now;
       if (raw < 250) { slow += raw; if (++cnt === 90) { if (slow / 90 > 27 && this.q > 1 && devicePixelRatio > 1) { this.q = Math.max(1, Math.min(this.q, devicePixelRatio) - .4); size(); } cnt = slow = 0; } } // appareil trop lent : on allège l'image
       acc += el * (playing ? this.speed : G.demo ? 1 : 0); let n = 0; while (acc >= DT && n++ < 12) { G.step(DT); acc -= DT; } if (n >= 12) acc = 0;
-      ctx.setTransform(D, 0, 0, D, 0, 0); G.draw(ctx, W, H, now / 1000, acc / DT);
+      ctx.setTransform(D, 0, 0, D, 0, 0); G.draw(ctx, W, H, now / 1000, acc / DT); if (this.fxs.length) this.drawFx(now);
       if (playing && now - uiT > 250) { uiT = now; G.ui(); this.refresh(); }
     };
     G.fresh(); G.demo && G.demoInit?.(); title(); S.init(G.key);
@@ -193,3 +217,4 @@ const home = () => { save(true); location.href = '../'; };
     requestAnimationFrame(frame);
   }
 };
+for (const v of ['pointerdown', 'pointerup']) addEventListener(v, e => { Kit.ptr = { x: e.clientX, y: e.clientY, t: performance.now(), el: e.target }; }, true);

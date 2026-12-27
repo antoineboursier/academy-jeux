@@ -1,8 +1,12 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 10, d: '27 décembre', t: 'Les messages passent dans le jeu', j: {
+    tower: [['n', 'Les gains et les pertes s’écrivent là où ils arrivent : +9 repas, −9 moral, +12 loisir… Zoome à midi pour les voir.'], ['n', 'Grandes bannières pour les événements. Tu en as raté une ? Le Journal est dans le bouton à trois barres.'], ['n', 'Marre des mêmes imprévus ? Contrat des cuisiniers, plomberie neuve, panneaux solaires : cher, mais réglé pour de bon. Dans Pièces, Équiper.']],
+    hospital: [['n', '+1 soigné, −2 réputation : les chiffres apparaissent au-dessus des patients. Bannières et Journal aussi.']],
+    ant: [['n', 'Même principe : récoltes et combats en chiffres, raids en grande bannière, et un Journal.']] } },
   { n: 9, d: '27 décembre', t: 'Coup de chaud sur la tour', j: {
-    tower: [['n', 'Canicules annoncées deux jours avant, et température étage par étage. Plus c’est haut, plus il fait chaud.'], ['n', 'Onglet Climat, dans Pièces : fenêtres, stores, toit végétalisé et clims. Mais les clims réchauffent le quartier !'], ['m', 'Une pièce trop chère affiche ce qu’il te manque. Un cadenas signale celles qui ne sont pas encore débloquées.'], ['m', 'Les réparations et primes imprévues coûtent un tiers de moins.']],
+    tower: [['n', 'Canicules annoncées deux jours avant, et température étage par étage. Plus c’est haut, plus il fait chaud.'], ['n', 'Onglet Équiper, dans Pièces : fenêtres, stores, toit végétalisé et clims. Mais les clims réchauffent le quartier !'], ['m', 'Une pièce trop chère affiche ce qu’il te manque. Un cadenas signale celles qui ne sont pas encore débloquées.'], ['m', 'Les réparations et primes imprévues coûtent un tiers de moins.']],
     hospital: [['m', 'Même chose pour les pièces trop chères ou encore verrouillées.']],
     ant: [['m', 'Même chose pour les chambres.']] } },
   { n: 8, d: '27 décembre', t: 'Des jauges plus parlantes', j: {
