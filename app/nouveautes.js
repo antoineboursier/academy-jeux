@@ -1,6 +1,9 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 12, d: '27 décembre', t: 'Hospital passe la vitesse supérieure', j: {
+    hospital: [['m', 'Étapes plus courtes, internes formés plus vite, et nouvelles salles débloquées dès 3 patients soignés.'], ['n', 'Le pourcentage d’avancement de l’étape s’affiche en haut de l’écran.'], ['c', 'Les mises à jour arrivent maintenant même si tu restes dans un jeu.']],
+    ant: [['m', 'Saisons plus courtes, avec leur pourcentage d’avancement.']] } },
   { n: 11, d: '27 décembre', t: 'Tower passe sous presse', j: {
     tower: [['n', 'Nouveau style d’affiche rétro : dix-huit encres, papiers peints à gros motifs, ciel tramé, enseigne lumineuse la nuit. Ta partie n’a pas bougé.'], ['m', 'Une couleur par famille de pièces : ocre pour les cours, corail pour les repas, bleu canard pour la vie.']] } },
   { n: 10, d: '27 décembre', t: 'Les messages passent dans le jeu', j: {
