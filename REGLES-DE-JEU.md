@@ -74,7 +74,7 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 | Jeu | Direction | Règles propres |
 |---|---|---|
 | Tower | Affiche rétro imprimée | 18 encres, aucun relief ni ombre, trame dans le ciel, contour d'encre sur les personnages |
-| Hospital | Aquarelle isométrique | Pas de contour, ombres violettes, rayons de lumière, haies et feuillages flous, couleurs gaies |
+| Hospital | Aquarelle isométrique | Pas de contour, ombres violettes, lumière peinte au sol (jamais d'effet collé à l'écran), haies et feuillages flous, couleurs gaies |
 | Ant | Nuit lumineuse | Seul ce qui compte brille. Une couleur de lumière par chambre et par métier. Plantes et racines en silhouette |
 | Flèches, Sudoku | Sobre | Rien ne distrait de la grille |
 
@@ -119,6 +119,18 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 8. Game Accessibility Guidelines : https://gameaccessibilityguidelines.com/?p=21
 
 Les règles sans numéro viennent de nos propres tests et des retours d'Antoine et de Charlotte.
+
+## Son
+
+- **Chaque lieu a ses sons**, qu'on entend en s'approchant. Toujours un peu décalés.
+- **Une voix enregistrée** plutôt que celle du téléphone. Jamais deux fois la même phrase avant d'avoir fait le tour.
+- **Les volumes se mesurent** : aucun son ne dépasse les autres, et l'ambiance baisse quand la voix parle.
+
+## Difficulté
+
+- **Flèches** : ce qui rend dur, ce n'est pas le nombre de flèches, c'est de ne pas voir laquelle part. On mesure les départs possibles et les piles de même sens.
+- **Chaque ressource a un usage jusqu'au bout** : argent, savoir, nourriture, points de recherche.
+- **Déplacer coûte moins que refaire** : on réfléchit avant de poser, sans être puni après.
 
 ## Tuto
 

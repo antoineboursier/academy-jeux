@@ -5,31 +5,41 @@ let S, L, occ, view = { z: 1, x: 0, y: 0 }, anim = [], pre = null, hint = -1, fo
 // ---------- Générateur ----------
 // On pose les flèches dans l'ordre inverse de leur sortie : chacune doit avoir la voie libre parmi celles déjà posées.
 // Retirer une flèche ne fait que libérer des cases, donc aucun coup juste ne peut bloquer la grille.
-// hard (0 à 1) : chaque nouvelle flèche vient se mettre en travers de celles qui pouvaient encore sortir, donc il reste peu de départs possibles et il faut les chercher.
-function build(seed, w, h, max, hard, tries = 6) {
-  const R = Rx.rng(seed), N = w * h, at = (x, y) => y * w + x, inn = (x, y) => x >= 0 && y >= 0 && x < w && y < h; let best = null;
-  for (let t = 0; t < tries; t++) {
-    const oc = new Int16Array(N).fill(-1), A = [], open = [], on = Array.from({ length: N }, () => []); // on[case] : flèches encore libres dont la voie passe ici
-    const len = (x, y, d) => { let n = 0; for (let u = x + DIR[d][0], v = y + DIR[d][1]; inn(u, v); u += DIR[d][0], v += DIR[d][1]) { if (oc[at(u, v)] >= 0) return -1; n++; } return n; }, cut = k => on[k].filter(i => open[i]).length;
-    for (;;) {
-      let c = null, cs = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (oc[at(x, y)] < 0) for (let d = 0; d < 4; d++) { const bx = x - DIR[d][0], by = y - DIR[d][1]; if (!inn(bx, by) || oc[at(bx, by)] >= 0) continue; const l = len(x, y, d); if (l < 0) continue; const q = hard ? Math.min(3, cut(at(x, y)) + cut(at(bx, by))) : 0; if (!q && l < hard * 4 - 1 && A.length > 3) continue; const s = Math.min(l, 18) * .8 + R() * 5 + hard * 24 * q - (d % 2 ? y < 1 || y > h - 2 : x < 1 || x > w - 2 ? 1 : 0) * hard * 30; if (s > cs) { cs = s; c = [x, y, d]; } }
-      if (!c) break; const [x, y, d] = c, r = []; for (let u = x + DIR[d][0], v = y + DIR[d][1]; inn(u, v); u += DIR[d][0], v += DIR[d][1]) r.push(at(u, v));
-      const own = new Set(r), p = [[x, y], [x - DIR[d][0], y - DIR[d][1]]], n = 2 + (R() ** 1.4 * (max - 1) | 0), used = new Set(p.map(q => at(...q))); let dir = [-DIR[d][0], -DIR[d][1]];
-      while (p.length < n) { const [a, b] = p.at(-1), o = DIR.map(([u, v]) => [a + u, b + v, u, v]).filter(([u, v]) => inn(u, v) && oc[at(u, v)] < 0 && !used.has(at(u, v)) && !own.has(at(u, v))); if (!o.length) break; const f = ([u, v, du, dv]) => DIR.filter(([i, j]) => inn(u + i, v + j) && oc[at(u + i, v + j)] < 0 && !used.has(at(u + i, v + j))).length - (du === dir[0] && dv === dir[1] ? .9 : 0) + R() * 1.6 - hard * 4 * Math.min(2, cut(at(u, v))); const q = o.map(e => [f(e), e]).sort((a, b) => a[0] - b[0])[0][1]; p.push([q[0], q[1]]); used.add(at(q[0], q[1])); dir = [q[2], q[3]]; }
-      for (const k of used) { oc[k] = A.length; for (const i of on[k]) open[i] = 0; } for (const k of r) on[k].push(A.length); open.push(1); A.push({ d, p: p.reverse(), r });
-    }
-    // Les cases oubliées rallongent une queue quand ça ne gêne personne
-    const last = new Int16Array(N).fill(-1); A.forEach((b, j) => b.r.forEach(k => last[k] = j));
-    for (let go = true; go;) { go = false; A.forEach((a, i) => { const [x, y] = a.p[0]; for (const [u, v] of DIR) { const X = x + u, Y = y + v, k = at(X, Y); if (!inn(X, Y) || oc[k] >= 0 || last[k] >= i) continue; a.p.unshift([X, Y]); oc[k] = i; go = true; return; } }); }
-    const holes = oc.filter(v => v < 0).length / N, free = A.filter((a, i) => !a.r.some(k => oc[k] >= 0 && oc[k] !== i)).length / A.length, deep = new Int16Array(A.length); for (let i = A.length - 1; i >= 0; i--) for (const k of A[i].r) if (oc[k] > i) deep[i] = Math.max(deep[i], deep[oc[k]] + 1); // étages de dépendance : plus il y en a, plus l'ordre compte
-    const sc = holes * 1.5 + (hard > .3 ? free * 4 - Math.max(...deep) / A.length * 2 * hard : Math.abs(free - .5 + hard)); if (!best || sc < best.sc) best = { sc, A };
-  }
-  return { w, h, A: best.A };
+// hard (0 à 1) : chaque nouvelle flèche se met en travers de celles qui pouvaient sortir, de préférence loin de leur pointe et jamais dans le même sens. On évite ainsi les piles qui partent d'un coup.
+function one(R,w,h,max,hard){
+ const N=w*h,at=(x,y)=>y*w+x,inn=(x,y)=>x>=0&&y>=0&&x<w&&y<h,oc=new Int16Array(N).fill(-1),A=[],open=[],on=Array.from({length:N},()=>[]);
+ const len=(x,y,d)=>{let n=0;for(let u=x+DIR[d][0],v=y+DIR[d][1];inn(u,v);u+=DIR[d][0],v+=DIR[d][1]){if(oc[at(u,v)]>=0)return-1;n++}return n},cut=k=>{let n=0;for(const i of on[k])if(open[i]){const p=A[i].p.at(-1),D=Math.abs(k%w-p[0])+Math.abs((k/w|0)-p[1]);n+=Math.min(1.4,.25+D*.25)}return n},same=(k,d)=>{let n=0;for(const i of on[k])if(open[i]&&A[i].d===d)n++;return n};
+ let lh=[w/2,h/2];
+ for(;;){
+  let c=null,cs=-1e9;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(oc[at(x,y)]<0)for(let d=0;d<4;d++){const bx=x-DIR[d][0],by=y-DIR[d][1];if(!inn(bx,by)||oc[at(bx,by)]>=0)continue;const l=len(x,y,d);if(l<0)continue;const k0=at(x,y),k1=at(bx,by),q=Math.min(3,cut(k0)+cut(k1)),st=same(k0,d);if(!q&&l<hard*4-1&&A.length>3)continue;
+   const s=Math.min(l,18)*.8+R()*5+hard*(24*q-120*st-((d%2?y<1||y>h-2:x<1||x>w-2)?30:0)+Math.min(14,Math.abs(x-lh[0])+Math.abs(y-lh[1]))*.9);if(s>cs){cs=s;c=[x,y,d]}}
+  if(!c||hard>.4&&cs<-75)break;const[x,y,d]=c,r=[];lh=[x,y];for(let u=x+DIR[d][0],v=y+DIR[d][1];inn(u,v);u+=DIR[d][0],v+=DIR[d][1])r.push(at(u,v));
+  const own=new Set(r),p=[[x,y],[x-DIR[d][0],y-DIR[d][1]]],n=2+(R()**(1.4-hard*.35)*(max-1)|0),used=new Set(p.map(q=>at(...q)));let dir=[-DIR[d][0],-DIR[d][1]];
+  const ex=(u,v)=>{let n=0;for(const[i,j]of DIR)if(inn(u+i,v+j)&&oc[at(u+i,v+j)]<0&&!used.has(at(u+i,v+j))&&!own.has(at(u+i,v+j)))n++;return n};
+  while(p.length<n){const[a,b]=p.at(-1);let best=null,bs=1e9;for(const[u,v]of DIR){const X=a+u,Y=b+v;if(!inn(X,Y))continue;const k=at(X,Y);if(oc[k]>=0||used.has(k)||own.has(k))continue;const e=ex(X,Y),s=(e===0?6:e)*(1-hard*.45)-(u===dir[0]&&v===dir[1]?.9:0)+R()*1.6-hard*4*Math.min(2,cut(k));if(s<bs){bs=s;best=[X,Y,u,v]}}if(!best)break;p.push([best[0],best[1]]);used.add(at(best[0],best[1]));dir=[best[2],best[3]]}
+  for(const k of used){oc[k]=A.length;for(const i of on[k])open[i]=0}for(const k of r)on[k].push(A.length);open.push(1);A.push({d,p:p.reverse(),r});
+ }
+ const last=new Int16Array(N).fill(-1);A.forEach((b,j)=>b.r.forEach(k=>last[k]=j));
+ for(let go=true;go;){go=false;A.forEach((a,i)=>{const[x,y]=a.p[0];for(const[u,v]of DIR){const X=x+u,Y=y+v,k=at(X,Y);if(!inn(X,Y)||oc[k]>=0||last[k]>=i)continue;a.p.unshift([X,Y]);oc[k]=i;go=true;return}})}
+ // Les trous restants reçoivent des flèches glissées au milieu de l'ordre de sortie : après celles dont elles barrent la voie, avant celles qui barrent la leur
+ for(let t=0;t<60;t++){last.fill(-1);A.forEach((b,j)=>b.r.forEach(k=>last[k]=j));let B=null;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(oc[at(x,y)]<0&&(N<200||R()<150/N))for(let d=0;d<4;d++){let lo=N,k0=-1,sm=0;const r=[];for(let u=x+DIR[d][0],v=y+DIR[d][1];inn(u,v);u+=DIR[d][0],v+=DIR[d][1]){const j=oc[at(u,v)];r.push(at(u,v));if(j>=0){if(k0<0){k0=j;sm=A[j].d===d}if(j<lo)lo=j}}
+   if(last[at(x,y)]>=lo)continue;const own=new Set(r),p=[[x,y]],used=new Set([at(x,y)]);let dx=-DIR[d][0],dy=-DIR[d][1];while(p.length<max+4){const[a,b]=p.at(-1);let q=null,qs=9;for(const[u,v]of p.length<2?[[dx,dy]]:DIR){const X=a+u,Y=b+v,k=at(X,Y);if(!inn(X,Y)||oc[k]>=0||used.has(k)||own.has(k)||last[k]>=lo)continue;let e=0;for(const[i,j]of DIR)if(inn(X+i,Y+j)&&oc[at(X+i,Y+j)]<0&&!used.has(at(X+i,Y+j)))e++;const s=e+R()*.8;if(s<qs){qs=s;q=[X,Y]}}if(!q)break;p.push(q);used.add(at(...q))}
+   if(p.length<2)continue;const s=Math.min(p.length,14)+(k0>=0?5:0)-(sm?7*hard:0)+R();if(!B||s>B.s)B={s,p,d,r,lo}}
+  if(!B)break;const z=Math.min(B.lo,A.length);A.splice(z,0,{d:B.d,p:B.p.reverse(),r:B.r});oc.fill(-1);A.forEach((a,i)=>a.p.forEach(q=>oc[at(...q)]=i))}
+ return{w,h,A,oc};
 }
-// La difficulté monte sans plafond visible : grille plus grande, flèches plus longues, de moins en moins de départs possibles. Un pic tous les 5 niveaux, puis on souffle.
-const eff = n => n + (n % 5 === 0 ? 3 : n % 5 === 1 && n > 5 ? -2 : 0), spec = n => { const e = eff(n), w = Math.min(28, Math.round(6 + e * .42)); return [w, Math.min(38, Math.round(w * 1.35)), Math.min(11, 4 + e * .2 | 0), Math.min(1, e / 30), n < 8 ? 6 : 16]; };
-const RANG = [[6, 'Échauffement'], [13, 'Facile'], [21, 'Moyen'], [31, 'Corsé'], [43, 'Difficile'], [60, 'Expert']], rang = n => RANG.find(r => eff(n) < r[0])?.[1] || 'Extrême';
-function open() { const n = S.day ? 26 : S.lvl, [w, h, m, k, t] = spec(n); L = build(S.day ? S.day * 7 : 1000 + S.lvl * 97 + (S.salt || 0), w, h, m, k, t); Object.assign(view, { z: 1, x: 0, y: 0 }); tint(); occ = new Int16Array(w * h).fill(-1); L.A.forEach((a, i) => { if (!S.out.includes(i)) for (const [x, y] of a.p) occ[y * w + x] = i; }); anim = []; hint = foc = -1; pre = null; ui(); }
+// On joue la grille à blanc pour la mesurer : départs possibles à chaque instant, piles de même sens, distance entre une flèche et celle qui la bloque
+function mes({w,h,A,oc}){const n=A.length,bl=A.map((a,i)=>{const s=[];for(const k of a.r){const j=oc[k];if(j>=0&&j!==i&&!s.includes(j))s.push(j)}return s});const gone=new Uint8Array(n);let F=0,st=0,ds=0,lk=0,ro=0,rr=Rx.rng(7);
+ for(let t=0;t<n;t++){const f=[];for(let i=0;i<n;i++)if(!gone[i]&&bl[i].every(j=>gone[j]))f.push(i);if(!f.length)return null;F+=f.length;const j=f[rr()*f.length|0];gone[j]=1;for(let i=0;i<n;i++)if(!gone[i]&&bl[i].includes(j)&&bl[i].every(q=>gone[q])){lk++;const a=A[i].p.at(-1),b=A[j].p.at(-1),D=Math.hypot(a[0]-b[0],a[1]-b[1]);ds+=D;if(A[i].d===A[j].d&&D<8)st++}}
+ for(let i=0;i<n;i++)if(bl[i].length){ro+=A[i].r.findIndex(k=>oc[k]>=0&&oc[k]!==i)}
+ return{n,free:F/n,stack:st/Math.max(1,lk),dist:ds/Math.max(1,lk)/Math.hypot(w,h)*100,len:A.reduce((a,b)=>a+b.p.length,0)/n,max:Math.max(...A.map(a=>a.p.length)),look:ro/n,nb:bl.reduce((a,b)=>a+b.length,0)/n,holes:oc.filter(v=>v<0).length/oc.length*100}}
+const val = (m, hard) => -m.free * .35 - m.stack * 14 * hard + Math.min(4, m.look) * 1.5 * hard + m.dist * .05 + m.nb * 1.2 * hard - m.holes * .14 * (.4 + hard) + m.n * .07 * hard;
+function build(seed, w, h, max, hard, tries) { const R = Rx.rng(seed); let b = null; for (let i = 0; i < tries; i++) { const G = one(R, w, h, max, hard), m = mes(G), v = m ? val(m, hard) : -1e9; if (!b || v > b.v) b = { v, G }; } return { w, h, A: b.G.A }; }
+// La difficulté monte vite et longtemps : grille plus grande, flèches plus longues et plus emmêlées. Un pic tous les 5 niveaux, puis on souffle.
+const eff = n => 1.7 * (n + (n % 5 === 0 ? 2 : n % 5 === 1 && n > 5 ? -1.5 : 0)), spec = n => { const e = eff(n), w = Math.min(30, Math.round(5 + e * .42)); return [w, Math.min(42, Math.round(w * 1.38)), Math.min(40, 4 + e * .42 | 0), Math.min(1, e / 22), e < 8 ? 10 : w > 24 ? 10 : w > 18 ? 14 : 24]; };
+const RANG = [[5, 'Échauffement'], [10, 'Facile'], [17, 'Moyen'], [26, 'Corsé'], [38, 'Difficile'], [55, 'Expert']], rang = n => RANG.find(r => eff(n) < r[0])?.[1] || 'Extrême';
+function open() { const n = S.day ? 14 : S.lvl, [w, h, m, k, t] = spec(n); L = build(S.day ? S.day * 7 : 1000 + S.lvl * 97 + (S.salt || 0), w, h, m, k, t); Object.assign(view, { z: 1, x: 0, y: 0 }); tint(); occ = new Int16Array(w * h).fill(-1); L.A.forEach((a, i) => { if (!S.out.includes(i)) for (const [x, y] of a.p) occ[y * w + x] = i; }); anim = []; hint = foc = -1; pre = null; ui(); }
 function tint() { // voisines de couleurs différentes, pour suivre une flèche à l'œil
   const N = L.A.map(() => new Set()), o = {}; L.A.forEach((a, i) => a.p.forEach(([x, y]) => o[y * L.w + x] = i)); for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) for (const [u, v] of [[1, 0], [0, 1]]) { const a = o[y * L.w + x], b = x + u < L.w && y + v < L.h ? o[(y + v) * L.w + x + u] : undefined; if (a !== undefined && b !== undefined && a !== b) { N[a].add(b); N[b].add(a); } }
   L.A.forEach((a, i) => { const c = [0, 0, 0, 0]; for (const j of N[i]) if (L.A[j].c !== undefined) c[L.A[j].c]++; const m = Math.min(...c), k = [0, 1, 2, 3].filter(q => c[q] === m); a.c = k[i % k.length]; });
@@ -102,7 +112,7 @@ $('#b-stat').innerHTML = svg('stat'); $('#b-set').innerHTML = svg('gear'); $('#t
 $('#t-hint').onclick = () => { Rx.touched = true; giveHint(); }; $('#t-day').onclick = daily; $('#t-again').onclick = () => { if (!S.out.length && !S.miss) return; reset(S.day); open(); Rx.touched = true; Rx.save(); };
 new ResizeObserver(size).observe($('#wrap')); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', kick); const themeWatch = new MutationObserver(kick); themeWatch.observe(document.documentElement, { attributes: true });
 const Game = { key: 'fleches', dump: () => S, label: o => o.day ? 'Défi du jour' : 'Niveau ' + o.lvl, redraw: () => kick(),
-  start(o) { S = { v: 1, g: 2, lvl: 1, day: 0, out: [], red: [], life: 3, miss: 0, help: 0, ...o, st: { won: 0, perf: 0, streak: {}, dayDone: 0, ...o?.st } }; if (o && o.g !== 2) { S.g = 2; reset(0); } if (S.day && S.day !== Rx.today()) reset(0); if (S.life <= 0) S.life = 3; open(); if (!o) setTimeout(() => Kit.toast('Touche une flèche dont la voie est libre. Appui long : voir où elle va.'), 500); },
+  start(o) { S = { v: 1, g: 3, lvl: 1, day: 0, out: [], red: [], life: 3, miss: 0, help: 0, ...o, st: { won: 0, perf: 0, streak: {}, dayDone: 0, ...o?.st } }; if (o && o.g !== 3) { S.g = 3; reset(0); } if (S.day && S.day !== Rx.today()) reset(0); if (S.life <= 0) S.life = 3; open(); if (!o) setTimeout(() => Kit.toast('Touche une flèche dont la voie est libre. Appui long : voir où elle va.'), 500); },
   stats: () => `<table class="tb"><tbody><tr><td>Niveau atteint</td><td>${S.lvl}</td></tr><tr><td>Grilles vidées</td><td>${S.st.won}</td></tr><tr><td>Sans faute ni astuce</td><td>${S.st.perf}</td></tr><tr><td>Défi du jour, série en cours</td><td>${S.st.streak.last >= Rx.yesterday() ? S.st.streak.n : 0}</td></tr><tr><td>Meilleure série</td><td>${S.st.streak.best || 0}</td></tr></tbody></table>`,
   settings: () => `<p><b>Niveau</b> ${S.lvl}</p><div class="seg"><button data-s="lvl:-1" ${S.lvl < 2 || S.day ? 'disabled' : ''}>Précédent</button><button data-s="lvl:1" ${S.day ? 'disabled' : ''}>Passer ce niveau</button></div>`, act: (k, v) => { if (k === 'lvl') { S.lvl = Math.max(1, S.lvl + +v); reset(0); open(); Rx.touched = true; Rx.save(); } } };
 geo = { W: 300, H: 400, D: 1 }; Rx.boot(Game); size();
