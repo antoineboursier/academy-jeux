@@ -218,3 +218,10 @@ const home = () => { save(true); location.href = '../'; };
   }
 };
 for (const v of ['pointerdown', 'pointerup']) addEventListener(v, e => { Kit.ptr = { x: e.clientX, y: e.clientY, t: performance.now(), el: e.target }; }, true);
+// Mise à jour de l'app depuis un jeu : on vérifie au lancement, au retour sur l'app et toutes les 15 minutes, puis on propose de recharger.
+if (document.documentElement.dataset.app && 'serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker, had = !!sw.controller; let ready = false, asked = 0; const check = () => sw.getRegistration('../').then(r => r?.update()).catch(() => {});
+  const ask = () => { if (!ready || asked || document.hidden) return; if (!$('#modal').hidden || $('#title') && !$('#title').hidden) return void setTimeout(ask, 4000); asked = 1; Kit.modal('Nouvelle version prête', '<p>Ta partie est sauvegardée, tu la retrouves juste après.</p>', [['Mettre à jour', () => { Kit.saveNow?.(); location.reload(); }, 'go'], ['Plus tard']]); };
+  sw.addEventListener('controllerchange', () => { if (!had) return; ready = true; if (document.hidden) location.reload(); else if ($('#title') && !$('#title').hidden && $('#title').querySelector('#new')) location.reload(); else ask(); });
+  addEventListener('visibilitychange', () => { if (!document.hidden) check(); else if (ready) { Kit.saveNow?.(); location.reload(); } }); setTimeout(check, 3000); setInterval(check, 9e5);
+}

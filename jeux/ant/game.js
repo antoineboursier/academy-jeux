@@ -14,9 +14,9 @@ const UP = { mandi: { n: 'Mandibules', d: 'Creuser 35 % plus vite', c: 6 }, port
 const CURIO = ['un bouton de culotte', 'une dent de lait', 'une pièce de 5 centimes', 'un fossile', 'une bille', 'un trombone'];
 const YEARS = [
   { n: 'Saison 1', g: [['Une école ouverte', () => [open('ecole').length, 1]], ['20 fourmis', () => [S.ants.length, 20]]], win: 8, u: 'Champignonnière débloquée. Les araignées commencent à rôder.' },
-  { n: 'Saison 2', g: [['25 diplômées', () => [S.st.grad, 25]], ['40 fourmis', () => [S.ants.length, 40]], ['Une champignonnière', () => [open('champi').length, 1]]], win: 12, u: 'Salle de garde débloquée. Les fourmis rouges ont repéré ta colonie.' },
-  { n: 'Saison 3', g: [['60 fourmis', () => [S.ants.length, 60]], ['3 raids repoussés', () => [S.st.raids, 3]]], win: 20, u: 'Tu es prête à contre-attaquer : rassemble tes soldates sur le nid rouge, tout à droite.' },
-  { n: 'Saison 4', g: [['Détruire le nid rouge', () => [S.nest <= 0 ? 1 : 0, 1]], ['100 fourmis', () => [S.ants.length, 100]]], win: 40, u: 'Le jardin est à toi. La suite se joue librement.' },
+  { n: 'Saison 2', g: [['18 diplômées', () => [S.st.grad, 18]], ['32 fourmis', () => [S.ants.length, 32]], ['Une champignonnière', () => [open('champi').length, 1]]], win: 12, u: 'Salle de garde débloquée. Les fourmis rouges ont repéré ta colonie.' },
+  { n: 'Saison 3', g: [['48 fourmis', () => [S.ants.length, 48]], ['2 raids repoussés', () => [S.st.raids, 2]]], win: 20, u: 'Tu es prête à contre-attaquer : rassemble tes soldates sur le nid rouge, tout à droite.' },
+  { n: 'Saison 4', g: [['Détruire le nid rouge', () => [S.nest <= 0 ? 1 : 0, 1]], ['80 fourmis', () => [S.ants.length, 80]]], win: 40, u: 'Le jardin est à toi. La suite se joue librement.' },
   { n: 'Âge d’or', g: [], win: 0 }
 ];
 const NAMES = 'Myrtille Formica Brindille Noisette Pépin Graine Mirabelle Cassis Grignote Ronce Tilleul Quenotte Fougère Praline Colza Sauge Cannelle Prunelle Bourrache Achillée'.split(' ');
@@ -25,6 +25,8 @@ const I2 = (x, y) => (y + 1) * W + x, inG = (x, y) => x >= 0 && y >= -1 && x < W
 const open = k => S.ch.filter(c => c.k === k && c.ok), lv = k => S.up[k] || 0, cap = () => 60 + 80 * open('grenier').length, eggs = () => 4 + 8 * open('nurserie').length, popCap = () => 16 + 12 * S.ch.filter(c => c.ok).length;
 const note = (m, c) => { if (!quiet) Kit.say(m, c); }, ban = (t, s, c) => { if (!quiet) Kit.banner(t, s, c); }, pop = (x, y, t, c = '') => { if (!quiet) Kit.pop(x * C, y * C - 14, t.replace(/^-/, '−'), { '#b3261e': 'bad', '#3c6325': 'good' }[c] || 'info'); };
 const mid = c => [c.x + 3, c.y + 2.4], chAt = (x, y) => S.ch.find(c => x >= c.x && x < c.x + 6 && y >= c.y && y < c.y + 3);
+
+const avance = () => { const l = YEARS[S.year].g; return l.length ? ` · ${Math.floor(l.reduce((a, [, f]) => { const [x, y] = f(); return a + Math.min(1, x / y); }, 0) / l.length * 100)} %` : ''; };
 
 // ---------- Déplacements ----------
 function flood(tx, ty) { const d = new Int16Array(W * (H + 1)).fill(-1), q = [[tx, ty]]; d[I2(tx, ty)] = 0; for (let k = 0; k < q.length; k++) { const [x, y] = q[k], n = d[I2(x, y)] + 1; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (walkable(x + a, y + b) && d[I2(x + a, y + b)] < 0) { d[I2(x + a, y + b)] = n; q.push([x + a, y + b]); } } return d; }
@@ -225,6 +227,6 @@ function load(o) { S = { ...o }; grid = Uint8Array.from(o.grid, Number); marks =
 const Game = {
   key: 'ant', demo: true, stamp: () => `Jour ${S.day}`, fresh, load, dump: () => ({ ...S, uid, grid: grid.join(''), marks: [...marks.keys()] }), step, draw, act, over: () => S.dead, resume: o => `${YEARS[o.year].n}, jour ${o.day}, ${o.ants.length} fourmis`, started: () => { quiet = false; bar(); },
   demoInit() { S.food = 400; S.year = 1; for (const [k, x, y] of [['ecole', EX - 11, 4], ['nurserie', EX + 6, 5], ['grenier', EX - 11, 11], ['champi', EX + 8, 11]]) { S.food = 300; B = { k, x, y }; check(); if (B.ok) place(); } B = null; for (const i of [...marks.keys()]) dug(i % W, (i / W | 0) - 1); for (let i = 0; i < 12; i++) S.ants.push(mkAnt('ouv', EX, 9.5)); for (let i = 0; i < 5; i++) S.ants.push(mkAnt('app', EX, 9.5)); S.food = 90; for (let i = 0; i < 300; i++) step(.1); S.dt = 20; S.rain = 0; S.en = []; Kit.cam.y = innerHeight * .24 / Kit.cam.z; },
-  ui() { $('#h-food').textContent = Math.floor(S.food) + ' / ' + cap(); $('#h-food').style.color = S.food < 8 ? 'var(--hot)' : ''; $('#h-pop').textContent = S.ants.length; $('#h-sav').textContent = Math.floor(S.sav); $('#h-day').textContent = 'Jour ' + S.day; $('#h-year').textContent = YEARS[S.year].n; const m = tip(); $('#hint').hidden = !m || Kit.panel && innerHeight < 560; if ($('#hint').textContent !== m) $('#hint').textContent = m; $('#hint').classList.toggle('no', !!(B && B.x !== undefined && !B.ok) || !!(S.raid && !B)); events(); }
+  ui() { $('#h-food').textContent = Math.floor(S.food) + ' / ' + cap(); $('#h-food').style.color = S.food < 8 ? 'var(--hot)' : ''; $('#h-pop').textContent = S.ants.length; $('#h-sav').textContent = Math.floor(S.sav); $('#h-day').textContent = 'Jour ' + S.day; $('#h-year').textContent = YEARS[S.year].n + avance(); const m = tip(); $('#hint').hidden = !m || Kit.panel && innerHeight < 560; if ($('#hint').textContent !== m) $('#hint').textContent = m; $('#hint').classList.toggle('no', !!(B && B.x !== undefined && !B.ok) || !!(S.raid && !B)); events(); }
 };
 Kit.input($('#c'), { tap, paint, escape: () => B ? endB() : Kit.close() }); bar(); Kit.boot(Game);
