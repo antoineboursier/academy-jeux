@@ -1,6 +1,10 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 9, d: '27 décembre', t: 'Coup de chaud sur la tour', j: {
+    tower: [['n', 'Canicules annoncées deux jours avant, et température étage par étage. Plus c’est haut, plus il fait chaud.'], ['n', 'Onglet Climat, dans Pièces : fenêtres, stores, toit végétalisé et clims. Mais les clims réchauffent le quartier !'], ['m', 'Une pièce trop chère affiche ce qu’il te manque. Un cadenas signale celles qui ne sont pas encore débloquées.'], ['m', 'Les réparations et primes imprévues coûtent un tiers de moins.']],
+    hospital: [['m', 'Même chose pour les pièces trop chères ou encore verrouillées.']],
+    ant: [['m', 'Même chose pour les chambres.']] } },
   { n: 8, d: '27 décembre', t: 'Des jauges plus parlantes', j: {
     tower: [['m', 'Dans Suivi, Capacités : chaque jauge va de « Manque » à « Trop », avec la bonne zone au milieu.'], ['c', 'Dans Suivi, Travaux : une construction n’est plus accusée d’une baisse de moral qui vient d’ailleurs.']] } },
   { n: 7, d: '27 décembre', t: 'Rejouer, et voir ses limites', j: {
