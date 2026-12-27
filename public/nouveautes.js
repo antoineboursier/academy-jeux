@@ -1,6 +1,11 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 7, d: '27 décembre', t: 'Rejouer, et voir ses limites', j: {
+    sudoku: [['c', 'Grille finie ? Une nouvelle est proposée sous la grille, au même niveau ou à un autre.']],
+    hospital: [['m', 'Une barrière entoure le terrain, et un tracé jaune apparaît quand tu construis.'], ['n', 'Bouton à trois barres : reprendre, nouvelle partie ou tous les jeux. Il est aussi dans Tower et Ant.']],
+    tower: [['m', 'Palissade des deux côtés, hauteur maximale indiquée, et compteur d’étages sur 29.']],
+    ant: [['m', 'La fourmilière est entourée de roche. Impossible de creuser plus loin, et le jeu le dit.']] } },
   { n: 6, d: '27 décembre', t: 'Le sudoku entre en scène', j: {
     sudoku: [['n', 'Les belles déductions sont repérées et mises en scène. Plus c’est fort, plus ça se voit.'], ['n', 'Séries, lignes bouclées, chiffres terminés : la grille réagit à chaque étape.'], ['m', 'Trois vies visibles, et un vrai moment à la troisième erreur.'], ['m', 'Astuce et notes automatiques retirées, pavé de chiffres plus grand et plus facile à toucher.']] } },
   { n: 5, d: '27 décembre', t: 'Tower prend du sens', j: {

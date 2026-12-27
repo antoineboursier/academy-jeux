@@ -154,9 +154,13 @@ const Kit = {
     };
     { const b = document.createElement('button'); b.id = 'xfer'; b.textContent = 'Transférer ma partie'; $('#title .btns').append(b); b.onclick = () => this.transfer(() => { const r = S.best(); return r && parse(r) ? { [G.key]: { l: G.resume(parse(r)), ...r } } : {}; }, o => { try { localStorage.setItem(G.key, JSON.stringify(o[G.key])); } catch {} title(); }, G.key); }
     if (app) { // dans l'app : retour au menu, avec sauvegarde
-      const home = () => { save(true); location.href = '../'; }, h = document.createElement('div'); h.className = 'speed'; h.innerHTML = '<button aria-label="Menu Academy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>'; h.firstChild.onclick = home; $('#hud .speed').before(h);
+const home = () => { save(true); location.href = '../'; };
       const b = document.createElement('button'); b.textContent = 'Menu'; b.onclick = home; $('#title .btns').append(b);
     }
+    // Menu de la partie : reprendre, recommencer, sortir. Le même dans tous les jeux de gestion
+    this.askNew = () => this.modal('Nouvelle partie ?', '<p>La partie en cours sera effacée. Tu peux d’abord la garder avec un code, dans « Transférer ».</p>', [['Garder ma partie', null, 'go'], ['Tout recommencer', () => this.restart(), 'bad']]);
+    { const h = document.createElement('div'); h.className = 'speed'; h.innerHTML = '<button aria-label="Menu de la partie"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'; $('#hud .speed').before(h);
+      h.firstChild.onclick = () => { save(true); const r = S.best(), o = r && parse(r); this.modal('Partie en cours', `<p>${o ? esc(G.resume(o)) + '. ' : ''}Elle est sauvegardée.</p>`, [['Reprendre', null, 'go'], ['Nouvelle partie', this.askNew], ...(document.documentElement.dataset.app ? [['Tous les jeux', () => { save(true); location.href = '../'; }]] : [])]); }; }
     $('#cont').onclick = () => start(S.best());
     $('#new').onclick = () => { const r = S.best(); if (r && parse(r)) this.modal('Nouvelle partie ?', '<p>Ta partie enregistrée sera remplacée.</p>', [['Garder ma partie', () => this.setSpeed(0)], ['Tout recommencer', () => start(null), 'bad']]); else start(null); };
     document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && b.tagName !== 'SELECT' && b.tagName !== 'INPUT') { G.act(b.dataset.a, b); this.refresh(true); } });
