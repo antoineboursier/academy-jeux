@@ -152,6 +152,22 @@ const Kit = {
     btns.forEach(([t, f, c = '', sub = '', ko]) => { const b = document.createElement('button'); b.textContent = t; b.className = c; if (sub) { b.classList.add('two'); const s = document.createElement('small'); s.textContent = sub; b.append(s); } b.disabled = !!ko; b.onclick = () => { m.hidden = true; this.setSpeed(was || 1); f?.(); }; m.querySelector('.btns').append(b); });
     m.querySelector('button').focus();
   },
+  // ---------- Tuto ----------
+  // Une consigne à la fois, une flèche sur la prochaine chose à toucher. Étape : { t (texte ou fonction), at() → sélecteurs dans l'ordre de préférence, ou point du décor [x, y], ok() → fait ?, btn, pause }
+  tu: null,
+  tuto(who, steps, end) {
+    this.tutoOff(); const L = document.createElement('div'); L.id = 'tuto'; L.innerHTML = `<div class="tb"><div class="tw">${who}</div><div><p role="status"></p><div class="tn"></div></div></div><i class="tr" hidden></i><svg class="ta" viewBox="0 0 40 52" hidden aria-hidden="true"><path d="M14 2h12v24h11L20 49 3 26h11z"/></svg>`; $('#modal').before(L); document.body.classList.add('tuto');
+    const T = this.tu = { i: -1, L, steps, end, key: '' }, next = () => { if (this.tu !== T) return; T.i++; T.seen = 0; const s = steps[T.i]; if (!s) { this.tutoOff(); return end?.(); } s.in?.(); if (s.pause !== undefined) this.setSpeed(s.pause); if (!s.btn && s.ok?.()) return next(); T.i && this.sfx('ok'); draw(); };
+    const draw = () => { const s = steps[T.i]; if (!s) return; const t = typeof s.t === 'function' ? s.t() : s.t, p = L.querySelector('p'); if (p.textContent !== t) p.textContent = t; const id = T.i + (s.btn || ''); if (T.key !== id) { T.key = id; const n = L.querySelector('.tn'); n.innerHTML = `<small>${T.i} sur ${steps.length - 1}</small>${T.i ? '<button class="tq">Passer</button>' : '<button class="tq">Non merci</button>'}${s.btn ? `<button class="go">${s.btn}</button>` : ''}`; if (!T.i) n.querySelector('small').remove(); n.querySelector('.tq').onclick = () => this.tutoOff(1); if (s.btn) n.querySelector('.go').onclick = next; } };
+    const tick = () => { if (this.tu !== T) return; const s = steps[T.i], off = !$('#modal').hidden || !$('#title').hidden; L.style.visibility = off ? 'hidden' : ''; if (!off) { if (!s.btn && s.ok?.()) next(); if (this.tu !== T) return; draw(); this.tutoAim(T, steps[T.i]); } setTimeout(tick, 150); }; next(); tick();
+  },
+  tutoAim(T, s) {
+    const hud = $('#hud').getBoundingClientRect(), box = T.L.querySelector('.tb'); box.style.top = hud.bottom + 10 + 'px'; let a = s.at?.(), r = null; if (a && typeof a[0] === 'number') { const c = this.cam, x = (a[0] - c.x) * c.z + innerWidth / 2, y = (a[1] - c.y) * c.z + innerHeight / 2; r = { left: x - 24, top: y - 24, width: 48, height: 48, w: 1 }; }
+    else if (a) for (const q of [].concat(a)) { const e = q && [...document.querySelectorAll(q)].find(e => e.offsetParent !== null || e.getClientRects().length); if (!e) continue; const k = e.closest('#sheet .in'); if (k && T.last !== e) { const b = e.getBoundingClientRect(), v = k.getBoundingClientRect(); if (b.top < v.top + 50 || b.bottom > v.bottom - 6) e.scrollIntoView({ block: 'center' }); } T.last = e; r = e.getBoundingClientRect(); break; }
+    const ring = T.L.querySelector('.tr'), ar = T.L.querySelector('.ta'); ring.hidden = !r; ar.toggleAttribute('hidden', !r); if (!r) return; const b = box.getBoundingClientRect(), up = r.top - 62 < (r.top > b.top ? b.bottom : 0) && r.top + r.height + 60 < innerHeight || r.top < 70; Object.assign(ring.style, { left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: r.height + 8 + 'px', borderRadius: r.w ? '50%' : '16px' });
+    ar.style.left = clamp(r.left + r.width / 2 - 20, 2, innerWidth - 42) + 'px'; ar.style.top = (up ? r.top + r.height + 6 : r.top - 58) + 'px'; ar.classList.toggle('up', up);
+  },
+  tutoOff(said) { if (!this.tu) return; const T = this.tu; this.tu = null; T.L.remove(); document.body.classList.remove('tuto'); if (!this.speed) this.setSpeed(1); if (said) { T.steps.quit?.(); this.say('Tu peux revoir le tuto quand tu veux, dans le menu.'); } },
   // ---------- Sons ----------
   mute: false, ac: null, q: 2,
   sfx(n) {
@@ -169,8 +185,8 @@ const Kit = {
     this.G = G; const S = this.store, app = document.documentElement.dataset.app; let playing = false, base = 0; S.label = o => G.resume(o);
     const save = f => { if (playing && !G.over?.()) S.put(G.dump(), f); };
     const parse = r => { try { return JSON.parse(r.s); } catch { return null; } };
-    const start = rec => { const o = rec && parse(rec); base = rec?.t || 0; if (o) G.load(o); else { G.fresh(); if (S.state !== 'attente') S.allow = true; } playing = true; S.allow = S.state !== 'attente'; $('#title').hidden = true; $('#hud').hidden = $('#bar').hidden = false; this.close(); this.setSpeed(1); G.started?.(!!o); save(); };
-    this.restart = () => { G.fresh(); G.started?.(false); this.close(); save(true); this.setSpeed(1); };
+    const start = rec => { const o = rec && parse(rec); base = rec?.t || 0; if (o) G.load(o); else { G.fresh(); if (S.state !== 'attente') S.allow = true; } playing = true; S.allow = S.state !== 'attente'; $('#title').hidden = true; $('#hud').hidden = $('#bar').hidden = false; this.close(); this.setSpeed(1); this.tutoOff(); G.started?.(!!o); save(); };
+    this.restart = () => { this.tutoOff(); G.fresh(); G.started?.(false); this.close(); save(true); this.setSpeed(1); };
     this.saveNow = () => save(true);
     const title = () => {
       const r = S.best(), o = r && parse(r); $('#cont').hidden = !o; if (o) $('#cont').textContent = 'Continuer : ' + G.resume(o); $('#new').className = o ? '' : 'go';
@@ -189,7 +205,7 @@ const home = () => { save(true); location.href = '../'; };
     // Menu de la partie : reprendre, recommencer, sortir. Le même dans tous les jeux de gestion
     this.askNew = () => this.modal('Nouvelle partie ?', '<p>La partie en cours sera effacée. Tu peux d’abord la garder avec un code, dans « Transférer ».</p>', [['Garder ma partie', null, 'go'], ['Tout recommencer', () => this.restart(), 'bad']]);
     { const h = document.createElement('div'); h.className = 'speed'; h.innerHTML = '<button aria-label="Menu de la partie"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'; $('#hud .speed').before(h);
-      h.firstChild.onclick = () => { save(true); const r = S.best(), o = r && parse(r); this.modal('Partie en cours', `<p>${o ? esc(G.resume(o)) + '. ' : ''}Elle est sauvegardée.</p>`, [['Reprendre', null, 'go'], ['Journal', () => this.journal()], ['Nouvelle partie', this.askNew], ...(document.documentElement.dataset.app ? [['Tous les jeux', () => { save(true); location.href = '../'; }]] : [])]); }; }
+      h.firstChild.onclick = () => { save(true); const r = S.best(), o = r && parse(r); this.modal('Partie en cours', `<p>${o ? esc(G.resume(o)) + '. ' : ''}Elle est sauvegardée.</p>`, [['Reprendre', null, 'go'], ['Journal', () => this.journal()], ...(G.tuto ? [['Tuto', () => G.tuto()]] : []), ['Nouvelle partie', this.askNew], ...(document.documentElement.dataset.app ? [['Tous les jeux', () => { save(true); location.href = '../'; }]] : [])]); }; }
     $('#cont').onclick = () => start(S.best());
     $('#new').onclick = () => { const r = S.best(); if (r && parse(r)) this.modal('Nouvelle partie ?', '<p>Ta partie enregistrée sera remplacée.</p>', [['Garder ma partie', () => this.setSpeed(0)], ['Tout recommencer', () => start(null), 'bad']]); else start(null); };
     document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && b.tagName !== 'SELECT' && b.tagName !== 'INPUT') { G.act(b.dataset.a, b); this.refresh(true); } });
