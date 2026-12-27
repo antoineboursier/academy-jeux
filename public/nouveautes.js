@@ -1,6 +1,8 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 13, d: '27 décembre', t: 'Ant s’illumine', j: {
+    ant: [['n', 'Tout nouveau décor : terre bleu nuit, chaque chambre a sa lumière, et creuser fait reculer l’ombre.'], ['n', 'Les fourmis ont été entièrement redessinées. Le métier se voit : lanterne dorée, foulard, fleur ou casque-feuille.']] } },
   { n: 12, d: '27 décembre', t: 'Hospital passe la vitesse supérieure', j: {
     hospital: [['m', 'Étapes plus courtes, internes formés plus vite, et nouvelles salles débloquées dès 3 patients soignés.'], ['n', 'Le pourcentage d’avancement de l’étape s’affiche en haut de l’écran.'], ['c', 'Les mises à jour arrivent maintenant même si tu restes dans un jeu.']],
     ant: [['m', 'Saisons plus courtes, avec leur pourcentage d’avancement.']] } },
