@@ -40,7 +40,7 @@ input[type=range]{width:100%;accent-color:var(--main);margin:0}
 #title #cloud{font-size:14px;min-height:20px}
 #modal{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--ink) 55%,transparent)}
 #modal>div{background:var(--panel);border-radius:20px;padding:20px;width:min(440px,100%);max-height:86vh;overflow:auto;display:grid;gap:12px}#modal h2{font-size:26px}#modal p{margin:0}
-@media(max-width:520px){.stats div{padding:5px 8px}.stats b{font-size:15px}.speed button{min-width:40px;padding:0 4px}#hint{top:calc(112px + env(safe-area-inset-top,0px));font-size:14px}#sheet{max-height:50vh}}
+@media(max-width:520px){.stats div{padding:5px 8px}.stats b{font-size:15px}.speed button{min-width:40px;padding:0 4px}#hint{top:calc(124px + env(safe-area-inset-top,0px));font-size:14px}#sheet{max-height:50vh}}
 #hint.no{background:var(--hot);color:var(--onhot,#fff)}#bar button{align-content:center;text-align:center}#bar button:disabled{opacity:1;color:var(--mute);filter:saturate(.4) brightness(.93)}
 textarea{font:14px monospace;width:100%;padding:10px;border:2px solid var(--mute);border-radius:12px;background:#fff;color:#1c2b33;-webkit-user-select:text;user-select:text;resize:vertical}#x-msg{min-height:22px;overflow-wrap:anywhere}
 .card img,.row img,#modal img{flex:none;object-fit:contain}
@@ -66,3 +66,5 @@ textarea{font:14px monospace;width:100%;padding:10px;border:2px solid var(--mute
 #tuto .tr{position:absolute;border:4px solid #ff8a1f;box-shadow:0 0 0 3px #fff,0 0 0 7px #ff8a1f55;animation:tp 1s infinite alternate}#tuto .ta{position:absolute;width:40px;height:52px;fill:#ff8a1f;stroke:#fff;stroke-width:3;stroke-linejoin:round;animation:tb .5s infinite alternate ease-in-out}#tuto .ta.up{animation-name:tu}#tuto [hidden]{display:none}
 @keyframes tb{to{transform:translateY(-10px)}}@keyframes tu{from{transform:rotate(180deg)}to{transform:rotate(180deg) translateY(-10px)}}@keyframes tp{to{opacity:.55}}.tuto #hint{display:none!important}
 @media(prefers-reduced-motion:reduce){#tuto .tr,#tuto .ta{animation:none}#tuto .ta.up{transform:rotate(180deg)}}
+
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.nums p{margin:0;text-align:center;font-size:13px;line-height:1.25;color:var(--mute);background:var(--btn);border-radius:12px;padding:8px 2px}.nums b{display:block;font:400 22px var(--title);color:var(--ink)}
