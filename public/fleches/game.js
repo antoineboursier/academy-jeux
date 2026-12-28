@@ -1,6 +1,6 @@
 // Flèches : vider la grille en faisant sortir les flèches dont la voie est libre.
 const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]], NOM = ['le haut', 'la droite', 'le bas', 'la gauche'];
-let S, L, occ, view = { z: 1, x: 0, y: 0 }, anim = [], pre = null, hint = -1, foc = -1, dirty = true, geo = {};
+let S, L, occ, view = { z: 1, x: 0, y: 0 }, anim = [], pre = null, hint = -1, foc = -1, dirty = true, geo = {}, spin = null, wait = 0;
 
 // ---------- Générateur ----------
 // On pose les flèches dans l'ordre inverse de leur sortie : chacune doit avoir la voie libre parmi celles déjà posées.
@@ -39,32 +39,100 @@ function build(seed, w, h, max, hard, tries) { const R = Rx.rng(seed); let b = n
 // La difficulté monte vite et longtemps : grille plus grande, flèches plus longues et plus emmêlées. Un pic tous les 5 niveaux, puis on souffle.
 const eff = n => 1.7 * (n + (n % 5 === 0 ? 2 : n % 5 === 1 && n > 5 ? -1.5 : 0)), spec = n => { const e = eff(n), w = Math.min(30, Math.round(5 + e * .42)); return [w, Math.min(42, Math.round(w * 1.38)), Math.min(40, 4 + e * .42 | 0), Math.min(1, e / 22), e < 8 ? 10 : w > 24 ? 10 : w > 18 ? 14 : 24]; };
 const RANG = [[5, 'Échauffement'], [10, 'Facile'], [17, 'Moyen'], [26, 'Corsé'], [38, 'Difficile'], [55, 'Expert']], rang = n => RANG.find(r => eff(n) < r[0])?.[1] || 'Extrême';
-function open() { const n = S.day ? 14 : S.lvl, [w, h, m, k, t] = spec(n); L = build(S.day ? S.day * 7 : 1000 + S.lvl * 97 + (S.salt || 0), w, h, m, k, t); Object.assign(view, { z: 1, x: 0, y: 0 }); tint(); occ = new Int16Array(w * h).fill(-1); L.A.forEach((a, i) => { if (!S.out.includes(i)) for (const [x, y] of a.p) occ[y * w + x] = i; }); anim = []; hint = foc = -1; pre = null; ui(); }
+function fill() { occ = new Int16Array(L.w * L.h).fill(-1); L.A.forEach((a, i) => { if (!S.out.includes(i)) for (const [x, y] of a.p) occ[y * L.w + x] = i; }); }
+function open() {
+  clearTimeout(wait); wait = 0; spin = null; vide = 0;
+  const n = S.mode ? S.tlvl : S.day ? 14 : S.lvl, [w, h, m, k, t] = S.mode ? tspec(n) : spec(n);
+  L = build(S.mode ? 5000 + n * 131 : S.day ? S.day * 7 : 1000 + S.lvl * 97 + (S.salt || 0), w, h, m, k, t); Object.assign(view, { z: 1, x: 0, y: 0 }); tint();
+  if (S.mode && S.geo) { if (S.geo.length === L.A.length) S.geo.forEach(([d, c, p], i) => { const r = []; for (let x = p.at(-1)[0] + DIR[d][0], y = p.at(-1)[1] + DIR[d][1]; x >= 0 && y >= 0 && x < w && y < h; x += DIR[d][0], y += DIR[d][1]) r.push(y * w + x); L.A[i] = { d, c, p, r }; }); else reset(0); }
+  fill(); anim = []; hint = foc = -1; pre = null; ui(); if (S.mode && S.since >= every(S.tlvl)) plan();
+}
+const plan = () => { wait = setTimeout(doTurn, 450); };
+function doTurn() {
+  wait = 0; S.since = 0; const alive = L.A.map((_, i) => i).filter(i => !S.out.includes(i)), res = alive.length > 1 && turn(L, alive, Rx.rng(S.tlvl * 977 + S.out.length * 31 + S.miss));
+  if (res && res.moves.length) { S.geo = L.A.map(a => [a.d, a.c, a.p]); S.red = []; fill(); hint = foc = -1; pre = null; spin = Rx.calm ? null : { t: 0, m: new Map(res.moves.map(m => [m.i, m])) }; Kit.sfx('put'); $('#left').classList.add('flash'); setTimeout(() => { $('#left').classList.remove('flash'); ui(); }, 1300); say(`Tournis ! ${res.moves.length} flèches ont bougé, ${res.free} peuvent sortir.`); }
+  Rx.save(); ui(); kick();
+}
 function tint() { // voisines de couleurs différentes, pour suivre une flèche à l'œil
   const N = L.A.map(() => new Set()), o = {}; L.A.forEach((a, i) => a.p.forEach(([x, y]) => o[y * L.w + x] = i)); for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) for (const [u, v] of [[1, 0], [0, 1]]) { const a = o[y * L.w + x], b = x + u < L.w && y + v < L.h ? o[(y + v) * L.w + x + u] : undefined; if (a !== undefined && b !== undefined && a !== b) { N[a].add(b); N[b].add(a); } }
   L.A.forEach((a, i) => { const c = [0, 0, 0, 0]; for (const j of N[i]) if (L.A[j].c !== undefined) c[L.A[j].c]++; const m = Math.min(...c), k = [0, 1, 2, 3].filter(q => c[q] === m); a.c = k[i % k.length]; });
 }
 
+// ---------- Tournis ----------
+// Les flèches restantes pivotent, avancent ou se retournent. Une réorganisation n'est gardée que si la grille reste
+// entièrement vidable : sortir une flèche ne fait que libérer des cases, donc aucun coup juste ne peut ensuite bloquer.
+const tspec = n => { const w = Math.min(18, 6 + Math.floor((n - 1) * .7)); return [w, Math.round(w * 1.35), Math.min(10, 4 + (n / 3 | 0)), Math.min(.9, .25 + n * .05), 14]; };
+const every = n => n < 4 ? 5 : n < 9 ? 4 : 3;
+function turn(L, alive, R) {
+  const { w, h } = L, inn = (x, y) => x >= 0 && y >= 0 && x < w && y < h;
+  const ray = (p, d) => { const r = []; for (let [x, y] = p.at(-1); inn(x += DIR[d][0], y += DIR[d][1]);) r.push(y * w + x); return r; };
+  const dirOf = (a, b) => DIR.findIndex(([u, v]) => u === b[0] - a[0] && v === b[1] - a[1]);
+  const shuf = l => { for (let i = l.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  let best = null;
+  for (let t = 0; t < 8; t++) {
+    const cur = {}, oc = new Int16Array(w * h).fill(-1), moves = [];
+    for (const i of alive) { const a = L.A[i]; cur[i] = { p: a.p, d: a.d, r: a.r }; for (const [x, y] of a.p) oc[y * w + x] = i; }
+    const libre = (i, a, g) => a.r.every(k => oc[k] < 0 || oc[k] === i || g?.has(oc[k]));
+    const solv = () => { const g = new Set(); for (let go = true; go;) { go = false; for (const i of alive) if (!g.has(i) && libre(i, cur[i], g)) { g.add(i); go = true; } } return g.size === alive.length; };
+    const put = (i, a, v) => { for (const [x, y] of a.p) oc[y * w + x] = v ? i : -1; };
+    const rots = (i, a) => { const out = [], xs = a.p.map(q => q[0]), ys = a.p.map(q => q[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const piv = [...a.p, [Math.floor(cx), Math.floor(cy)], [Math.ceil(cx), Math.ceil(cy)], [Math.floor(cx) + .5, Math.floor(cy) + .5]];
+      for (const [px, py] of piv) for (const s of [1, -1]) { const p = a.p.map(([x, y]) => [px - s * (y - py), py + s * (x - px)]); if (p.every(([x, y]) => Number.isInteger(x) && Number.isInteger(y) && inn(x, y) && (oc[y * w + x] < 0 || oc[y * w + x] === i))) out.push({ k: 'rot', p, d: (a.d + s + 4) % 4, piv: [px, py], s }); }
+      return shuf(out).slice(0, 4); };
+    const glide = (i, a) => { const out = []; for (let n = 0; n < 3; n++) { let p = a.p; const trail = [...a.p], len = 1 + (R() * 3 | 0); for (let q = 0; q < len; q++) { const [x, y] = p.at(-1), next = shuf([...DIR]).map(([u, v]) => [x + u, y + v]).find(([X, Y]) => inn(X, Y) && (oc[Y * w + X] < 0) && !p.some(c => c[0] === X && c[1] === Y)); if (!next) break; p = [...p.slice(1), next]; trail.push(next); } if (p !== a.p) out.push({ k: 'go', p, d: dirOf(p.at(-2), p.at(-1)), trail }); } return out; };
+    const flip = (i, a) => { const p = [...a.p].reverse(); return [{ k: 'flip', p, d: dirOf(p.at(-2), p.at(-1)) }]; };
+    const target = Math.ceil(alive.length * .6);
+    for (const i of shuf([...alive])) {
+      if (moves.length >= target) break;
+      const a = cur[i]; let cands = [...rots(i, a), ...glide(i, a)]; cands = R() < .5 ? [...cands, ...flip(i, a)] : [...flip(i, a), ...cands]; if (R() < .6) cands.sort((x, y) => (y.k === 'rot') - (x.k === 'rot'));
+      for (const c of cands) {
+        put(i, a, 0); c.r = ray(c.p, c.d); put(i, c, 1); cur[i] = c;
+        if (!c.r.some(k => oc[k] === i) && solv()) { moves.push({ i, ...c, from: a }); break; }
+        put(i, c, 0); put(i, a, 1); cur[i] = a;
+      }
+    }
+    const free = alive.filter(i => libre(i, cur[i])).length; if (free < Math.min(2, alive.length)) continue;
+    const score = moves.length - free * .8 + moves.filter(m => m.k === 'rot').length * .4;
+    if (!best || score > best.score) best = { score, moves, free };
+  }
+  if (best) for (const m of best.moves) Object.assign(L.A[m.i], { p: m.p, d: m.d, r: m.r });
+  return best;
+}
+
 // ---------- Jeu ----------
 const block = i => L.A[i].r.find(k => occ[k] >= 0 && occ[k] !== i), rest = () => L.A.length - S.out.length;
 function play(i) {
-  if (i < 0 || S.out.includes(i) || S.life <= 0) return; Rx.touched = true; const a = L.A[i], b = block(i); hint = -1;
+  if (i < 0 || S.out.includes(i) || S.life <= 0 || wait || spin || vide) return; Rx.touched = true; const a = L.A[i], b = block(i); hint = -1;
   if (b === undefined) {
-    S.out.push(i); S.red = S.red.filter(r => r !== i); for (const [x, y] of a.p) occ[y * L.w + x] = -1; anim.push({ i, t: 0, ok: 1 }); Kit.sfx('put'); say(`Sortie. Il en reste ${rest()}.`); if (!rest()) setTimeout(win, 650);
-  } else { S.life--; S.miss++; if (!S.red.includes(i)) S.red.push(i); anim.push({ i, t: 0, ok: 0, n: a.r.indexOf(b) }); Kit.sfx('no'); navigator.vibrate?.(60); say(`Bloquée. ${S.life} vies.`); if (S.life <= 0) setTimeout(lost, 600); }
+    S.out.push(i); S.red = S.red.filter(r => r !== i); for (const [x, y] of a.p) occ[y * L.w + x] = -1; anim.push({ i, t: 0, ok: 1 }); Kit.sfx('put'); say(`Sortie. Il en reste ${rest()}.`); if (!rest()) setTimeout(win, 650); else if (S.mode && ++S.since >= every(S.tlvl) && rest() > 1) plan();
+  } else { const deja = S.red.includes(i); if (!deja) { S.life--; S.miss++; S.red.push(i); } anim.push({ i, t: 0, ok: 0, n: a.r.indexOf(b) }); Kit.sfx('no'); navigator.vibrate?.(60); say(deja ? 'Toujours bloquée.' : `Bloquée. ${S.life} vies.`); pre = i; clearTimeout(voir); voir = setTimeout(() => { if (pre === i) { pre = null; kick(); } }, 1400); if (S.life <= 0) setTimeout(lost, 900); }
   Rx.save(); ui(); kick();
 }
 const say = t => $('#live').textContent = t;
+let voir = 0, vide = 0;
+const clock = t => `${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 function win() {
-  const perfect = !S.miss && !S.help; S.st.won++; if (perfect) S.st.perf++; Kit.sfx('win'); if (S.day) { Rx.streak(S.st.streak); S.st.dayDone = S.day; } const day = S.day;
-  if (!day) S.lvl++; reset(0); Rx.save(true); Kit.modal(perfect ? 'Sans faute !' : 'Grille vidée', `<p>${day ? `Défi du jour réussi. Série : ${S.st.streak.n} jour${S.st.streak.n > 1 ? 's' : ''}.` : `Prochain niveau : ${S.lvl}, ${rang(S.lvl).toLowerCase()}.${rang(S.lvl) !== rang(S.lvl - 1) && eff(S.lvl) > eff(S.lvl - 1) ? ' Ça se corse.' : ''}`}</p>`, [[day ? 'Reprendre les niveaux' : 'Niveau suivant', open, 'go']]);
+  const perfect = !S.miss && !S.help, day = S.day, stars = S.cont ? 0 : Math.max(1, S.life), key = S.mode ? 't' + S.tlvl : day ? 'd' + day : 'n' + S.lvl, rec = (S.st.rec ??= {}), old = rec[key], best = !S.help && (!old || S.sec < old); if (best) rec[key] = S.sec;
+  S.st.won++; S.st.stars = (S.st.stars || 0) + stars; if (perfect) S.st.perf++; Kit.sfx('win'); if (day) { Rx.streak(S.st.streak); S.st.dayDone = day; }
+  const bilan = `<p class="stars" role="img" aria-label="${stars} étoile${stars > 1 ? 's' : ''} sur 3">${[0, 1, 2].map(n => `<i class="${n < stars ? '' : 'off'}">★</i>`).join('')}</p><p>En ${clock(S.sec)}${old && best ? `, <b>record battu</b> (avant ${clock(old)})` : old ? `. Record : ${clock(old)}` : ''}.${S.cont ? ' Pas d’étoile après « Continuer ».' : ''}</p>`, title = perfect ? 'Sans faute !' : 'Grille vidée';
+  let msg, btn = 'Niveau suivant';
+  if (S.mode) { S.tlvl++; msg = `Prochain niveau : Tournis ${S.tlvl}.${every(S.tlvl) < every(S.tlvl - 1) ? ` Ça tourne toutes les ${every(S.tlvl)} sorties.` : ''}`; }
+  else if (day) { msg = `Défi du jour réussi. Série : ${S.st.streak.n} jour${S.st.streak.n > 1 ? 's' : ''}.`; btn = 'Reprendre les niveaux'; }
+  else { S.lvl++; msg = `Prochain niveau : ${S.lvl}, ${rang(S.lvl).toLowerCase()}.${rang(S.lvl) !== rang(S.lvl - 1) && eff(S.lvl) > eff(S.lvl - 1) ? ' Ça se corse.' : ''}`; }
+  reset(0); vide = 1; Rx.save(true); Kit.modal(title, `${bilan}<p>${msg}</p>`, [[btn, open, 'go']]); // la grille reste vide derrière la fenêtre
 }
-function lost() { Kit.sfx('sad'); Kit.modal('Plus de gouttes', `<p>Il restait ${rest()} flèches. Astuce : garde le doigt appuyé sur une flèche pour voir où elle va.</p>`, [['Recommencer', () => { const d = S.day; reset(d); open(); Rx.save(); }, 'go'], ['Continuer avec 3 gouttes', () => { S.life = 3; S.help++; ui(); Rx.save(); }]]); }
-const reset = d => Object.assign(S, { day: d, out: [], red: [], life: 3, miss: 0, help: 0 });
+function lost() { Kit.sfx('sad'); Kit.modal('Plus de gouttes', `<p>Il restait ${rest()} flèches. Astuce : garde le doigt appuyé sur une flèche pour voir où elle va.</p>`, [['Recommencer', () => { const d = S.day; reset(d); open(); Rx.save(); }, 'go'], ['Continuer avec 3 gouttes', () => { S.life = 3; S.help++; S.cont = 1; ui(); Rx.save(); }, '', 'Sans étoile pour cette grille']]); }
+const reset = d => Object.assign(S, { day: d, out: [], red: [], life: 3, miss: 0, help: 0, sec: 0, cont: 0 }, S.mode ? { geo: null, since: 0 } : {});
+// Chaque mode garde sa grille en cours : on échange l'une contre l'autre
+function setMode(m) {
+  if (!!S.mode === !!m) return; const K = ['day', 'out', 'red', 'life', 'miss', 'help', 'sec', 'cont'], keep = Object.fromEntries(K.map(k => [k, S[k]])), back = S.alt || { day: 0, out: [], red: [], life: 3, miss: 0, help: 0, sec: 0, cont: 0 };
+  Object.assign(S, back, { alt: keep, mode: m ? 1 : 0 }); if (S.day && S.day !== Rx.today()) reset(0); if (S.life <= 0) S.life = 3; open(); Rx.touched = true; Rx.save();
+  if (m && !S.seen) { S.seen = 1; Rx.save(); setTimeout(() => Kit.modal('Tournis', `<p>Toutes les quelques sorties, les flèches pivotent, avancent ou se retournent.</p><p>Il reste toujours une sortie.</p>`, [['C\'est parti', null, 'go']]), 250); }
+}
 function giveHint() { const f = L.A.map((_, i) => i).filter(i => !S.out.includes(i) && block(i) === undefined); if (!f.length) return; S.help++; hint = f.sort((a, b) => L.A[b].p.length - L.A[a].p.length)[0]; say(`Essaie la flèche vers ${NOM[L.A[hint].d]}.`); { const [x, y] = L.A[hint].p.at(-1), a = geo.ox + x * geo.u, b = geo.oy + y * geo.u; if (a < 30 || b < 30 || a > geo.W - 30 || b > geo.H - 30) { view.x += geo.W / 2 - a; view.y += geo.H / 2 - b; } } kick(); }
 function daily() { const t = Rx.today(); if (S.day) { reset(0); open(); return Rx.save(); } if (S.st.dayDone === t) return Kit.toast('Défi du jour déjà réussi. Le prochain arrive demain.', 'good'); const go = () => { reset(t); open(); Rx.touched = true; Rx.save(); }; S.out.length ? Kit.modal('Passer au défi du jour ?', '<p>Le niveau en cours reprendra du début.</p>', [['Y aller', go, 'go'], ['Rester ici']]) : go(); }
 function ui() {
-  $('#lvl').textContent = S.day ? 'Défi du jour' : `Niveau ${S.lvl}, ${rang(S.lvl).toLowerCase()}`; $('#left').textContent = `${rest()} sur ${L.A.length}`; $('#lives').setAttribute('aria-label', `${S.life} gouttes sur 3`);
+  $('#lvl').textContent = S.mode ? `Tournis ${S.tlvl}` : S.day ? 'Défi du jour' : `Niveau ${S.lvl}, ${rang(S.lvl).toLowerCase()}`; const k = S.mode ? every(S.tlvl) - S.since : 0; $('#left').textContent = $('#left').classList.contains('flash') ? 'Tournis !' : `${rest()} sur ${L.A.length}${S.mode && rest() > 1 ? k > 0 ? ` · tourne dans ${k}` : ' · ça tourne' : ''}`; $('#t-day').hidden = !!S.mode; $('#tools').style.gridTemplateColumns = S.mode ? '1fr 1fr' : ''; $('#lives').setAttribute('aria-label', `${S.life} gouttes sur 3`);
   $('#lives').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 22 26"><path d="M11 2c5 7 8 10 8 14.500a8 8 0 01-16 0C3 12 6 9 11 2z" fill="${i < S.life ? '#2b9fd8' : 'none'}" stroke="${i < S.life ? '#2b9fd8' : 'var(--mute)'}" stroke-width="2"/></svg>`).join(''); $('#t-day').innerHTML = svg('stat').replace(IC.stat, '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>') + (S.day ? 'Niveaux' : 'Défi du jour'); dirty = true; kick();
 }
 
@@ -76,17 +144,25 @@ function zoom(k, px, py, dx = 0, dy = 0) { const u0 = geo.u / view.z, z = clamp(
 const cv = $('#c'), ctx = cv.getContext('2d'); let raf = 0, last = 0; const css = {};
 function size() { const b = $('#wrap').getBoundingClientRect(), D = Math.min(devicePixelRatio || 1, 2.5); cv.width = b.width * D; cv.height = b.height * D; geo = { W: b.width, H: b.height, D }; kick(); }
 const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-function poly(p, c, w, head, d, u) { if (p.length < 2 && !head) return; ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = 'round'; ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke(); if (head) { const [x, y] = p.at(-1), [a, b] = DIR[d], s = u * .33, h = u * .4; ctx.lineWidth = u * .08; ctx.beginPath(); ctx.moveTo(x + a * h, y + b * h); ctx.lineTo(x - b * s - a * s * .35, y + a * s - b * s * .35); ctx.lineTo(x + b * s - a * s * .35, y - a * s - b * s * .35); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
+function poly(p, c, w, head, d, u) { if (p.length < 2 && !head) return; ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = 'round'; ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke(); if (head) { const [x, y] = p.at(-1), [a, b] = d.length ? d : DIR[d], s = u * .33, h = u * .4; ctx.lineWidth = u * .08; ctx.beginPath(); ctx.moveTo(x + a * h, y + b * h); ctx.lineTo(x - b * s - a * s * .35, y + a * s - b * s * .35); ctx.lineTo(x + b * s - a * s * .35, y - a * s - b * s * .35); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
 function slice(p, from, len) { // morceau de chemin, pour faire glisser la flèche
   const o = []; const pt = t => { t = clamp(t, 0, p.length - 1); const i = Math.min(p.length - 2, Math.floor(t)), k = t - i; return [p[i][0] + (p[i + 1][0] - p[i][0]) * k, p[i][1] + (p[i + 1][1] - p[i][1]) * k]; }; o.push(pt(from)); for (let i = Math.floor(from) + 1; i < from + len - 1e-6 && i < p.length; i++) o.push(p[i]); o.push(pt(from + len)); return o; }
 function frame(now) {
   raf = 0; const dt = Math.min(.05, (now - last) / 1000); last = now; const { W, H, D } = geo, u0 = Math.min((W - 26) / L.w, (H - 16) / L.h, 46), u = u0 * bound(u0), ox = (W - u * (L.w - 1)) / 2 + view.x, oy = (H - u * (L.h - 1)) / 2 + view.y, X = ([x, y]) => [ox + x * u, oy + y * u]; Object.assign(geo, { u, ox, oy }); $('#fit').hidden = view.z < 1.02;
   const dark = matchMedia('(prefers-color-scheme:dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark', P = dark ? ['#7fd3c8', '#f2c078', '#8fbcf5', '#c7d0d4'] : ['#0b7a75', '#a8620a', '#2a62b8', '#3d5058'], red = dark ? '#ff8a80' : '#c22f2a', ok = dark ? '#ffffff' : '#0d1f27';
   ctx.setTransform(D, 0, 0, D, 0, 0); ctx.clearRect(0, 0, W, H); ctx.fillStyle = dark ? '#3a5560' : '#c3ced2'; for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (occ[y * L.w + x] < 0) { ctx.beginPath(); ctx.arc(ox + x * u, oy + y * u, 1.3, 0, 7); ctx.fill(); }
-  const w = Math.max(3, u * .17), busy = new Set(anim.map(a => a.i)); L.A.forEach((a, i) => { if (S.out.includes(i) || busy.has(i)) return; if (i === hint || i === foc) { poly(a.p.map(X), dark ? '#ffc06b66' : '#ffb14e88', w * 2.7, false, a.d, u); } poly(a.p.map(X), S.red.includes(i) ? red : P[a.c], w, true, a.d, u); });
+  const w = Math.max(3, u * .17), busy = new Set(anim.map(a => a.i)); L.A.forEach((a, i) => { if (vide || S.out.includes(i) || busy.has(i) || spin?.m.has(i)) return; if (i === hint || i === foc) { poly(a.p.map(X), dark ? '#ffc06b66' : '#ffb14e88', w * 2.7, false, a.d, u); } poly(a.p.map(X), S.red.includes(i) ? red : P[a.c], w, true, a.d, u); });
   if (pre !== null && !S.out.includes(pre)) { const a = L.A[pre], b = block(pre), n = b === undefined ? a.r.length : a.r.indexOf(b), h = a.p.at(-1), e = [h[0] + DIR[a.d][0] * (n + (b === undefined ? .7 : .55)), h[1] + DIR[a.d][1] * (n + (b === undefined ? .7 : .55))]; ctx.setLineDash([u * .16, u * .3]); poly([h, e].map(X), b === undefined ? ok : red, w * .8, false); ctx.setLineDash([]); poly(a.p.map(X), ok, w * 1.25, true, a.d, u); if (b !== undefined) { const j = L.A[occ[b]]; poly(j.p.map(X), red, w, true, j.d, u); } }
+  if (spin) { spin.t += dt; const k = Math.min(1, spin.t / .9), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2, way = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+    for (const [i, m] of spin.m) { if (S.out.includes(i)) continue; const o = m.from, c = P[L.A[i].c]; let p, d, head = null;
+      if (m.k === 'rot') { const q = m.s * e * Math.PI / 2, C = Math.cos(q), Z = Math.sin(q), [px, py] = m.piv; p = o.p.map(([x, y]) => [px + (x - px) * C - (y - py) * Z, py + (x - px) * Z + (y - py) * C]); const [a, b] = DIR[o.d]; d = [a * C - b * Z, a * Z + b * C]; }
+      else if (m.k === 'go') { p = slice(m.trail, (m.trail.length - o.p.length) * e, o.p.length - 1); d = way(p.at(-2), p.at(-1)); }
+      else { p = o.p; const at = (o.p.length - 1) * (1 - e), t = slice(o.p, 0, at); head = t.length > 1 ? t : o.p.slice(0, 2); if (at < .02) { head = [o.p[1], o.p[0]]; } d = at < .02 ? way(o.p[1], o.p[0]) : way(head.at(-1), head.at(-2)); if (e < .5) d = [-d[0], -d[1]]; }
+      poly(p.map(X), c + '55', w * 2.6, false, 0, u); if (head) { poly(p.map(X), c, w, false, 0, u); poly(head.slice(-2).map(X), c, w, true, d, u); } else poly(p.map(X), c, w, true, d, u);
+    }
+    if (k >= 1) spin = null; }
   for (const m of anim) { const a = L.A[m.i], n = a.p.length - 1, h = a.p.at(-1); const far = 26, full = [...a.p, ...Array.from({ length: far + n }, (_, k) => [h[0] + DIR[a.d][0] * (k + 1), h[1] + DIR[a.d][1] * (k + 1)])].map(X); m.t += dt; if (m.ok) { const s = 9 * m.t + 46 * m.t * m.t; poly(slice(full, s, n), P[a.c], w, true, a.d, u); if (s > a.r.length + n + 3) m.done = 1; } else { const s = Math.sin(Math.min(1, m.t / .32) * Math.PI) * (m.n + .35); poly(slice(full, s, n), red, w, true, a.d, u); if (m.t > .32) m.done = 1; } }
-  if (Rx.calm) anim.forEach(m => m.done = 1); anim = anim.filter(m => !m.done); if (anim.length) raf = requestAnimationFrame(frame);
+  if (Rx.calm) anim.forEach(m => m.done = 1); anim = anim.filter(m => !m.done); if (anim.length || spin) raf = requestAnimationFrame(frame);
 }
 Rx.calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -109,10 +185,11 @@ $('#fit').onclick = () => { Object.assign(view, { z: 1, x: 0, y: 0 }); kick(); }
 cv.onkeydown = e => { const l = L.A.map((_, i) => i).filter(i => !S.out.includes(i)); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const k = l.indexOf(foc); foc = l[(k + (e.key === 'ArrowRight' ? 1 : -1) + l.length) % l.length]; const a = L.A[foc]; say(`Flèche de ${a.p.length} cases vers ${NOM[a.d]}, pointe colonne ${a.p.at(-1)[0] + 1}, ligne ${a.p.at(-1)[1] + 1}.`); kick(); } else if (e.key === 'Enter' || e.key === ' ') { const f = foc; foc = -1; play(f); } else if (e.key === 'h') giveHint(); else if (e.key === '+' || e.key === '-') zoom(e.key === '+' ? 1.3 : .77, geo.W / 2, geo.H / 2); else return; e.preventDefault(); };
 
 $('#b-stat').innerHTML = svg('stat'); $('#b-set').innerHTML = svg('gear'); $('#t-again').innerHTML = svg('again') + 'Recommencer'; $('#t-hint').innerHTML = svg('bulb') + 'Astuce';
-$('#t-hint').onclick = () => { Rx.touched = true; giveHint(); }; $('#t-day').onclick = daily; $('#t-again').onclick = () => { if (!S.out.length && !S.miss) return; reset(S.day); open(); Rx.touched = true; Rx.save(); };
+$('#t-hint').onclick = () => { Rx.touched = true; if (S.help || S.miss) return giveHint(); Kit.modal('Une astuce ?', '<p>Elle annule le « Sans faute » et le record de temps de cette grille.</p>', [['Voir l’astuce', giveHint, 'go'], ['Chercher encore']]); };
+setInterval(() => { if (S && !vide && (S.out.length || S.miss) && !document.hidden && $('#modal').hidden && S.life > 0) S.sec = (S.sec || 0) + 1; }, 1000); $('#t-day').onclick = daily; $('#t-again').onclick = () => { if (!S.out.length && !S.miss) return; reset(S.day); open(); Rx.touched = true; Rx.save(); };
 new ResizeObserver(size).observe($('#wrap')); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', kick); const themeWatch = new MutationObserver(kick); themeWatch.observe(document.documentElement, { attributes: true });
-const Game = { key: 'fleches', dump: () => S, label: o => o.day ? 'Défi du jour' : 'Niveau ' + o.lvl, redraw: () => kick(),
-  start(o) { S = { v: 1, g: 3, lvl: 1, day: 0, out: [], red: [], life: 3, miss: 0, help: 0, ...o, st: { won: 0, perf: 0, streak: {}, dayDone: 0, ...o?.st } }; if (o && o.g !== 3) { S.g = 3; reset(0); } if (S.day && S.day !== Rx.today()) reset(0); if (S.life <= 0) S.life = 3; open(); if (!o) setTimeout(() => Kit.toast('Touche une flèche dont la voie est libre. Appui long : voir où elle va.'), 500); },
-  stats: () => `<table class="tb"><tbody>${[['Niveau atteint', S.lvl], ['Grilles vidées', S.st.won], ['Sans faute ni astuce', S.st.perf], ['Défi du jour, série en cours', S.st.streak.last >= Rx.yesterday() ? S.st.streak.n : 0], ['Meilleure série', S.st.streak.best]].filter(r => r[1]).map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`,
-  opts: () => { const go = d => () => { S.lvl = Math.max(1, S.lvl + d); reset(0); open(); Rx.touched = true; Rx.save(); }; return [[S.day ? 'Défi du jour' : `Niveau ${S.lvl}`, [{ i: 'prev', t: 'Précédent', stay: 1, no: S.lvl < 2 || S.day, f: go(-1) }, { i: 'next', t: 'Passer', stay: 1, no: !!S.day, f: go(1) }]]]; } };
+const Game = { key: 'fleches', dump: () => S, label: o => o.mode ? 'Tournis, niveau ' + o.tlvl : o.day ? 'Défi du jour' : 'Niveau ' + o.lvl, redraw: () => kick(),
+  start(o) { S = { v: 1, g: 3, lvl: 1, day: 0, out: [], red: [], life: 3, miss: 0, help: 0, mode: 0, tlvl: 1, since: 0, geo: null, alt: null, ...o, st: { won: 0, perf: 0, streak: {}, dayDone: 0, ...o?.st } }; if (o && o.g !== 3) { S.g = 3; reset(0); } if (S.day && S.day !== Rx.today()) reset(0); if (S.life <= 0) S.life = 3; open(); if (!o) setTimeout(() => { const go = n => () => { S.lvl = n; reset(0); open(); Rx.touched = true; Rx.save(); setTimeout(() => Kit.toast('Touche une flèche dont la voie est libre. Appui long : voir où elle va.'), 300); }; Kit.modal('Tu commences où ?', '<p>Tu pourras changer dans les réglages.</p>', [['Tranquille', go(1), 'go', 'Niveau 1'], ['Moyen', go(7), '', 'Niveau 7'], ['Corsé', go(12), '', 'Niveau 12']]); }, 400); },
+  stats: () => `<table class="tb"><tbody>${[['Niveau atteint', S.lvl], ['Grilles vidées', S.st.won], ['Étoiles gagnées', S.st.stars], ['Sans faute ni astuce', S.st.perf], ['Défi du jour, série en cours', S.st.streak.last >= Rx.yesterday() ? S.st.streak.n : 0], ['Meilleure série', S.st.streak.best], ['Tournis, niveau atteint', S.tlvl > 1 && S.tlvl]].filter(r => r[1]).map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`,
+  opts: () => { const key = S.mode ? 'tlvl' : 'lvl', go = d => () => { S[key] = Math.max(1, S[key] + d); reset(0); open(); Rx.touched = true; Rx.save(); }; return [['Mode', [{ i: 'cell', t: 'Classique', r: 1, on: !S.mode, f: () => setMode(0) }, { i: 'again', t: 'Tournis', r: 1, on: !!S.mode, f: () => setMode(1) }]], [S.day ? 'Défi du jour' : `Niveau ${S[key]}`, [{ i: 'prev', t: 'Précédent', stay: 1, no: S[key] < 2 || S.day, f: go(-1) }, { i: 'next', t: 'Passer', stay: 1, no: !!S.day, f: go(1) }]]]; } };
 geo = { W: 300, H: 400, D: 1 }; Rx.boot(Game); size();
