@@ -26,22 +26,28 @@ if (actif) {
 
   // Temps où l'app est visible, et zones touchées (la cible, pas le pixel)
   let depuis = document.hidden ? 0 : performance.now(), z = {}, der = '';
-  const clore = () => { if (!depuis) return; const d = Math.round((performance.now() - depuis) / 1000); depuis = 0; if (d < 1 && !Object.keys(z).length) return; note('session_end', { d, z, ecran: der }); z = {}; };
+  const clore = () => { if (!depuis) return; const d = Math.round((performance.now() - depuis) / 1000); depuis = 0; if (d < 1 && !Object.keys(z).length) return; releve(true); const top = Object.fromEntries(Object.entries(z).sort((a, b) => b[1] - a[1]).slice(0, 30)); note('session_end', { d, z: top, ecran: der }); z = {}; }; // borné : au-delà de 2000 octets la base refuse la ligne
   addEventListener('visibilitychange', () => { if (document.hidden) { clore(); envoyer(); } else depuis = performance.now(); });
   addEventListener('pagehide', () => { clore(); envoyer(); });
   addEventListener('online', envoyer);
+  const nom = e => {
+    const b = e.target.closest?.('button,a,[data-a],[data-i]'); if (!b) return e.target.id || e.target.closest?.('[id]')?.id || e.target.tagName;
+    const o = b.dataset; if (o.i !== undefined) return 'case'; if (o.n !== undefined && !b.closest('.reg')) return 'chiffre';
+    return (b.disabled ? 'grisé:' : '') + net(o.a || o.k || b.id || o.d || b.getAttribute('aria-label') || b.textContent || b.tagName).slice(0, 30);
+  };
   let taps = [], rageT = 0;
   addEventListener('pointerdown', e => {
-    const b = e.target.closest?.('button,a,[data-a]'), cle = b ? net(b.dataset.a || b.id || b.dataset.k || b.dataset.n && 'n:' + b.dataset.n || b.dataset.d || b.className || b.tagName) : e.target.id || e.target.tagName;
-    der = cle; if (Object.keys(z).length < 40 || cle in z) z[cle] = (z[cle] || 0) + 1;
+    const cle = nom(e);
+    der = cle; if (Object.keys(z).length < 60 || cle in z) z[cle] = (z[cle] || 0) + 1;
     const now = performance.now(); taps = [...taps.filter(t => now - t[0] < 1000 && Math.hypot(t[1] - e.clientX, t[2] - e.clientY) < 40), [now, e.clientX, e.clientY]];
-    if (taps.length >= 4 && now - rageT > 5000 && !/^(undo|c|CANVAS)/.test(cle)) { rageT = now; note('rage', { sur: cle }); }
+    if (taps.length >= 4 && now - rageT > 5000 && !/^(undo|c|g|case|chiffre)$/.test(cle)) { rageT = now; note('rage', { sur: cle }); }
   }, true);
   let err = 0; const panne = (f, l) => { if (err++ < 5) note('error', { ou: String(f || '').split('/').slice(-2).join('/') + ':' + (l || 0) }); };
   addEventListener('error', e => panne(e.filename, e.lineno)); addEventListener('unhandledrejection', () => panne('promesse'));
 
   // Ce que le socle affiche : refus, panneaux, fenêtres, réglages, tuto
-  const no = Kit.no, sheet = Kit.sheet, modal = Kit.modal, menu = Kit.menu, tuto = Kit.tuto, tutoOff = Kit.tutoOff;
+  const banner = Kit.banner, no = Kit.no, sheet = Kit.sheet, modal = Kit.modal, menu = Kit.menu, tuto = Kit.tuto, tutoOff = Kit.tutoOff;
+  Kit.banner = function (t, ...r) { if (!this.off()) note('fenetre', { t: net(t), b: 1 }); return banner.call(this, t, ...r); };
   Kit.no = function (m) { note('refus', { m: net(m) }); return no.call(this, m); };
   Kit.sheet = function (id, ...r) { const avant = this.panel?.id; const x = sheet.call(this, id, ...r); if (this.panel?.id === id && avant !== id) note('panel_open', { p: net(id) }); return x; };
   Kit.modal = function (titre, ...r) { if (titre !== MOI) note('fenetre', { t: net(titre) }); return modal.call(this, titre, ...r); };
@@ -53,18 +59,18 @@ if (actif) {
   // Progression : un relevé quand elle change
   const tranche = n => n < 0 ? -1 : n < 1e4 ? 0 : n < 5e4 ? 1 : n < 2e5 ? 2 : n < 1e6 ? 3 : 4;
   const RELEVE = {
-    hospital: () => [S.year, { etape: S.year, jour: S.day, gueris: S.st.cured, diplomes: S.st.grad, salles: S.rooms.length, equipe: S.staff.length, caisse: tranche(S.money), pct: Math.round(100 * YEARS[S.year].g.reduce((a, [, f]) => { const [x, y] = f(); return a + Math.min(1, x / y); }, 0) / (YEARS[S.year].g.length || 1)) }],
-    tower: () => [S.rank, { etoiles: S.rank, jour: S.day, etudiants: nStu(), pieces: S.rooms.length, caisse: tranche(S.money) }],
-    ant: () => [S.year, { saison: S.year, jour: S.day, fourmis: S.ants.length, chambres: S.ch.length, raids: S.st.raids || 0 }],
-    fleches: () => [`${S.lvl}.${S.tlvl}.${S.st.won}`, { niveau: S.lvl, tournis: S.tlvl, grilles: S.st.won, etoiles: S.st.stars || 0, temps: S.sec, mode: S.mode }],
-    sudoku: () => { const n = Object.values(S.st.dif).reduce((a, x) => a + x.n, 0); return [n, { grilles: n, niveau: S.dif, temps: S.sec, erreurs: S.err, indice: S.help, fortes: S.deep || 0 }]; }
+    hospital: () => [S.year, { etape: S.year, jour: S.day, gueris: S.st.cured, diplomes: S.st.grad, perdus: S.st.lost, reputation: Math.round(S.rep), salles: S.rooms.length, equipe: S.staff.length, caisse: tranche(S.money), pct: Math.round(100 * YEARS[S.year].g.reduce((a, [, f]) => { const [x, y] = f(); return a + Math.min(1, x / y); }, 0) / (YEARS[S.year].g.length || 1)) }],
+    tower: () => [S.rank, { etoiles: S.rank, jour: S.day, etudiants: nStu(), etages: floors().length, moral: Math.round(S.ppl.filter(p => !p.v).reduce((a, p) => a + p.sat, 0) / (nStu() || 1)), pieces: S.rooms.length, caisse: tranche(S.money) }],
+    ant: () => [S.year, { saison: S.year, jour: S.day, fourmis: S.ants.length, chambres: S.ch.length, pertes: S.st.lost, reserves: Math.round(S.food), faim: S.hungry ? 1 : 0, raids: S.st.raids || 0 }],
+    fleches: () => [`${S.lvl}.${S.tlvl}.${S.st.won}.${S.miss}`, { gouttes: S.life, ratees: S.miss, restantes: rest(), niveau: S.lvl, tournis: S.tlvl, grilles: S.st.won, etoiles: S.st.stars || 0, temps: S.sec, mode: S.mode }],
+    sudoku: () => { const n = Object.values(S.st.dif).reduce((a, x) => a + x.n, 0); return [`${n}.${S.err}`, { restantes: S.p ? S.val.filter((v, i) => v !== S.sol[i]).length : 0, grilles: n, niveau: S.dif, temps: S.sec, erreurs: S.err, indice: S.help, fortes: S.deep || 0 }]; }
   };
   let cle = null, dernier = 0;
-  setInterval(() => {
-    if (document.hidden) return; if (Kit.tu && Kit.tu.i !== pas) note('tuto_step', { pas: pas = Kit.tu.i });
+  function releve(fin) {
     if (document.querySelector('#title:not([hidden])')) return; let r; try { r = RELEVE[JEU]?.(); } catch { return; } if (!r) return;
-    if (r[0] !== cle || performance.now() - dernier > 180000) { cle = r[0]; dernier = performance.now(); note('progres', r[1]); }
-  }, 2000);
+    if (fin || r[0] !== cle || performance.now() - dernier > 180000) { cle = r[0]; dernier = performance.now(); note('progres', r[1]); }
+  }
+  setInterval(() => { if (document.hidden) return; if (Kit.tu && Kit.tu.i !== pas) note('tuto_step', { pas: pas = Kit.tu.i }); releve(); }, 2000);
 
   // La page qui explique, et l'interrupteur
   const MOI = 'Ce que le jeu retient';
