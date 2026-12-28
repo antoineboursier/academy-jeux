@@ -1,6 +1,12 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 21, d: '28 décembre', t: 'Vos retours de test', j: {
+    fleches: [['n', 'Mode Tournis (dans Réglages) : les flèches pivotent, avancent et se retournent. Il reste toujours une sortie.'], ['n', 'Des étoiles, ton temps et tes records à chaque grille. Tu choisis où commencer.'], ['m', 'La flèche qui gêne se montre. Retoucher une flèche rouge ne coûte plus de goutte.']],
+    sudoku: [['n', 'Un bouton Indice qui montre où regarder, sans donner le chiffre.'], ['m', 'Les bravos sont sous les chiffres, les notes sont plus grandes, et tes records s’enrichissent.'], ['c', 'Plus de compliment juste après une erreur, et une case fausse se corrige d’un toucher.']],
+    hospital: [['m', 'Les nouveautés attendent dans une pastille : plus de fenêtre en pleine urgence.'], ['m', 'Plus coriace après la première étape, avec des objectifs qui repartent de zéro.'], ['c', 'Étape bloquée à 100 %, mauvaise personne embauchée et tuto : réparés. Une embauche s’annule le jour même.']],
+    tower: [['m', 'Une pièce se cale toute seule dans la place libre, et chaque refus est expliqué.'], ['m', 'Le prix complet et les gênes s’affichent avant de payer. La barre du haut ne bouge plus.'], ['c', 'Tuto, neige sur l’enseigne et température : réparés.']],
+    ant: [['n', 'Pendant un raid, c’est toi qui décides quoi faire.'], ['n', 'Un bouton Labo, les métiers en chiffres, et le détail de la nourriture en touchant les compteurs.'], ['m', 'Un doigt déplace la vue même en plaçant une chambre.'], ['c', 'Tuto réparé, et repartir du bout d’un tunnel le prolonge.']] } },
   { n: 20, d: '27 décembre', t: 'Tout au même endroit', j: Object.fromEntries(['hospital', 'tower', 'ant', 'fleches', 'sudoku'].map(k => [k, [['m', 'Une seule fenêtre Réglages (la roue crantée), en pictos, et une maison pour revenir aux jeux.'], ...(k === 'fleches' || k === 'sudoku' ? [] : [['m', 'Plus simple au début : on ne voit que ce qui est débloqué, et le palier suivant.']])]])) },
   { n: 19, d: '27 décembre', t: 'La fourmilière aux lanternes', j: {
     ant: [['n', 'Un vrai dôme de terre dans un jardin géant, la nuit, avec des lanternes et des chambres éclairées inspirées de la Corée.'], ['n', 'De toutes nouvelles fourmis, rondes et souriantes, avec une tenue par métier.'], ['m', 'Image nette à tous les zooms, et des couches de terre qu’on traverse en zoomant.']],
