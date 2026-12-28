@@ -1,6 +1,7 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 22, d: '28 décembre', t: 'Pour améliorer les jeux', p: 'Academy note désormais le temps joué, les boutons utilisés, les refus, les pannes et la progression. Jamais ton nom ni ton e-mail. Tu peux voir le détail et couper ce suivi avec « Ce que le jeu retient », en bas de l’accueil ou dans Réglages.', j: {} },
   { n: 21, d: '28 décembre', t: 'Vos retours de test', j: {
     fleches: [['n', 'Mode Tournis (dans Réglages) : les flèches pivotent, avancent et se retournent. Il reste toujours une sortie.'], ['n', 'Des étoiles, ton temps et tes records à chaque grille. Tu choisis où commencer.'], ['m', 'La flèche qui gêne se montre. Retoucher une flèche rouge ne coûte plus de goutte.']],
     sudoku: [['n', 'Un bouton Indice qui montre où regarder, sans donner le chiffre.'], ['m', 'Les bravos sont sous les chiffres, les notes sont plus grandes, et tes records s’enrichissent.'], ['c', 'Plus de compliment juste après une erreur, et une case fausse se corrige d’un toucher.']],
