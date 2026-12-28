@@ -26,10 +26,15 @@ if (actif) {
 
   // Temps où l'app est visible, et zones touchées (la cible, pas le pixel)
   let depuis = document.hidden ? 0 : performance.now(), z = {}, der = '';
-  const clore = () => { if (!depuis) return; const d = Math.round((performance.now() - depuis) / 1000); depuis = 0; if (d < 1 && !Object.keys(z).length) return; releve(true); const top = Object.fromEntries(Object.entries(z).sort((a, b) => b[1] - a[1]).slice(0, 30)); note('session_end', { d, z: top, ecran: der }); z = {}; }; // borné : au-delà de 2000 octets la base refuse la ligne
-  addEventListener('visibilitychange', () => { if (document.hidden) { clore(); envoyer(); } else depuis = performance.now(); });
+  // Temps de jeu actif : écran visible et un geste dans les 2 dernières minutes
+  let actif = 0, geste = performance.now();
+  for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(ev, () => { geste = performance.now(); }, true);
+  setInterval(() => { if (!document.hidden && performance.now() - geste < 120000) actif++; }, 1000);
+  const clore = () => { if (!depuis) return; const d = Math.round((performance.now() - depuis) / 1000); depuis = 0; if (d < 1 && !Object.keys(z).length) return; releve(true); const top = Object.fromEntries(Object.entries(z).sort((a, b) => b[1] - a[1]).slice(0, 30)); note('session_end', { d, da: Math.min(actif, d), z: top, ecran: der }); z = {}; actif = 0; }; // borné : au-delà de 2000 octets la base refuse la ligne
+  addEventListener('visibilitychange', () => { if (document.hidden) { clore(); envoyer(); } else depuis = geste = performance.now(); });
   addEventListener('pagehide', () => { clore(); envoyer(); });
   addEventListener('online', envoyer);
+  setInterval(() => { if (!document.hidden) { clore(); depuis = performance.now(); } }, 300000); // rien n'est perdu si l'app est tuée
   const nom = e => {
     const b = e.target.closest?.('button,a,[data-a],[data-i]'); if (!b) return e.target.id || e.target.closest?.('[id]')?.id || e.target.tagName;
     const o = b.dataset; if (o.i !== undefined) return 'case'; if (o.n !== undefined && !b.closest('.reg')) return 'chiffre';
