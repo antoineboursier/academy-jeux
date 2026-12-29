@@ -1,4 +1,4 @@
-# Règles de jeu d'Academy
+# Règles de jeu de Linu Games
 
 Ce fichier dit comment nos jeux parlent au joueur : messages, interface, graphisme, équilibrage.
 On le relit avant chaque changement, et on l'enrichit à chaque retour de joueur.
@@ -75,12 +75,15 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 |---|---|---|
 | Tower | Affiche rétro imprimée | 18 encres, aucun relief ni ombre, trame dans le ciel, contour d'encre sur les personnages |
 | Hospital | Aquarelle isométrique | Pas de contour, ombres violettes, lumière peinte au sol (jamais d'effet collé à l'écran), haies et feuillages flous, couleurs gaies |
-| Ant | Fourmilière de nuit, touche coréenne | On reste dans une fourmilière : dôme de terre, jardin géant, vraies couches de terre. La Corée se limite aux tenues, aux lanternes et aux cloisons de papier. Une couleur par chambre, une tenue par métier. Au zoom, on traverse de la terre ; les herbes restent en surface. Ni racines, ni insectes réalistes |
-| Flèches, Sudoku | Sobre | Rien ne distrait de la grille |
+| Colony | Fourmilière de nuit, touche coréenne | On reste dans une fourmilière : dôme de terre, jardin géant, vraies couches de terre. La Corée se limite aux tenues, aux lanternes et aux cloisons de papier. Une couleur par chambre, une tenue par métier. Au zoom, on traverse de la terre ; les herbes restent en surface. Ni racines, ni insectes réalistes |
+| Arrows, Sudoku | Sobre | Rien ne distrait de la grille |
 
 ## 5. L'équilibrage
 
 - **Chaque solution a une contrepartie.** La clim marche tout de suite, mais réchauffe le quartier.
+- **Chaque pièce a son intérêt.** Avant de l'ajouter, on dit ce qu'elle fait mieux que les autres et ce qu'elle coûte en échange (prix, place, bruit, entretien). Si une autre fait mieux partout pour presque le même prix, on la change ou on la retire.
+- **L'intérêt se voit.** Quand une pièce agit sur un chiffre, ce chiffre est affiché.
+- **Si une seule suffit, on le dit**, et on ne laisse pas payer un doublon inutile.
 - **Un problème qui revient a trois réponses** : le subir, le dépanner, ou le régler pour de bon. La dernière coûte très cher, et on voit son prix même sans pouvoir la payer.
 - **Le même imprévu ne revient pas** avant trois autres, sauf s'il n'y en a plus assez.
 - **Pas de bonne réponse unique** : au moins deux façons de gagner, vérifiées en simulation.
@@ -141,7 +144,7 @@ Les règles sans numéro viennent de nos propres tests et des retours d'Antoine 
 
 ## Difficulté
 
-- **Flèches** : ce qui rend dur, ce n'est pas le nombre de flèches, c'est de ne pas voir laquelle part. On mesure les départs possibles et les piles de même sens.
+- **Arrows** : ce qui rend dur, ce n'est pas le nombre de flèches, c'est de ne pas voir laquelle part. On mesure les départs possibles et les piles de même sens.
 - **Chaque ressource a un usage jusqu'au bout** : argent, savoir, nourriture, points de recherche.
 - **Déplacer coûte moins que refaire** : on réfléchit avant de poser, sans être puni après.
 

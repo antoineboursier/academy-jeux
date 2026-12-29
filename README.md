@@ -1,6 +1,8 @@
-# Academy
+# Linu Games
 
-Une app web installable, sans pub, jouable hors ligne. Gestion : Hospital, Tower et Ant. Réflexion : Flèches et Sudoku.
+Une app web installable, sans pub, jouable hors ligne. Gestion : Hospital, Tower et Colony (dossier `ant`). Réflexion : Arrows (dossier `fleches`) et Sudoku.
+
+Les dossiers, adresses et clés de sauvegarde gardent leurs anciens noms : les changer ferait perdre les parties.
 
 - `jeux/` : le code de chaque jeu
 - `commun/` : socle partagé (`kit` : sauvegarde, caméra, interface, sons ; `reflex` : base des jeux de réflexion)

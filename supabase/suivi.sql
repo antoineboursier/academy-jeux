@@ -1,4 +1,4 @@
--- Academy : suivi anonyme. A coller une fois dans SQL Editor, puis Run.
+-- Linu Games : suivi anonyme. A coller une fois dans SQL Editor, puis Run.
 create table public.events (
   k uuid primary key,
   ts timestamptz not null,
