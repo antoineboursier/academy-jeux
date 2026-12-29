@@ -1,6 +1,8 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 25, d: '29 décembre', t: 'Flèches : tout tient à l’écran', p: 'Grâce à un retour de joueur.', j: {
+    fleches: [['m', 'Fini le zoom obligatoire : les grandes grilles tiennent à l’écran. Elles sont plus emmêlées, pas plus grandes.'], ['m', 'On découvre les modes en avançant : défi du jour au niveau 5, Tournis au niveau 10. Si tu y as déjà joué, tu les gardes.']] } },
 { n: 24, d: '29 décembre', t: 'Garde tes parties', p: 'Nouveau bouton en haut : connecte-toi avec Google (15 ans ou plus) pour retrouver tes parties sur un autre téléphone. Jusqu’à 3 joueurs par compte. Sans compte, rien ne change.', j: {} },
   { n: 23, d: '29 décembre', t: 'Tower : faire les comptes', j: {
     tower: [['n', 'Dans Construire, un ×18 près de chaque icône dit combien tu en as déjà, ×0 ce qui te manque.'], ['n', 'Suivi, Comptes : le bilan d’hier en grand, recettes, charges et moyenne sur 7 jours. Le gain par jour s’affiche aussi en haut.']] } },
