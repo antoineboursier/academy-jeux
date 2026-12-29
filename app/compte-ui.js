@@ -1,6 +1,6 @@
 // Fenêtre « Mon compte » de l'accueil. Rien ne s'affiche tant qu'aucune connexion n'est activée côté serveur.
 {
-const C = Compte, bt = $('#compte'), NOM = { hospital: 'Hospital', tower: 'Tower', ant: 'Ant', fleches: 'Flèches', sudoku: 'Sudoku' };
+const C = Compte, bt = $('#compte'), NOM = { hospital: 'Hospital', tower: 'Tower', ant: 'Colony', fleches: 'Arrows', sudoku: 'Sudoku' };
 let etat = '', google = C.mem('academy-google') === 1, occupe = false;
 const pastille = () => { const c = C.c; bt.hidden = !(google || C.MAIL || c); bt.querySelector('i').textContent = c?.perdu ? '!' : ''; bt.querySelector('b').textContent = c?.profil ? [...c.profil.pseudo][0].toUpperCase() : ''; bt.classList.toggle('oui', !!c?.profil); bt.setAttribute('aria-label', c?.profil ? `Mon compte, joueur ${c.profil.pseudo}` : 'Mon compte'); };
 const duel = (jeu, a, d) => new Promise(ok => { const q = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), n = r => `${r.l || 'Partie'}`; Kit.modal(`Deux parties de ${NOM[jeu]}`, '<p>Laquelle veux-tu garder ?</p>', [[`Cet appareil : ${n(a)}`, () => ok('ici'), a.t > d.t ? 'go' : '', q(a.t)], [`Ton compte : ${n(d)}`, () => ok('ligne'), a.t > d.t ? '' : 'go', q(d.t)]]); });

@@ -1,12 +1,17 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
-  { n: 25, d: '29 décembre', t: 'Flèches : tout tient à l’écran', p: 'Grâce à un retour de joueur.', j: {
+  { n: 27, d: '29 décembre', t: 'Academy devient Linu Games', p: 'Un petit dragon t’accueille à l’ouverture. Ant s’appelle maintenant Colony, et Flèches devient Arrows. Tes parties ne bougent pas.', j: {
+    tower: [['m', 'Plus de fenêtres à ouvrir et fermer. Contre la chaleur : stores, clims et toit végétalisé.'], ['c', 'Le toit végétalisé couvre maintenant toutes les terrasses, pas seulement le dernier étage.']] } },
+  { n: 26, d: '29 décembre', t: 'Le Cube, et Tower pas à pas', p: 'Toujours grâce à vos retours.', j: {
+    fleches: [['n', 'Mode Cube, dès le niveau 8 : les flèches s’enroulent sur six faces. Glisse le doigt pour faire tourner.'], ['m', 'Un bouton Modes, en bas : niveaux, défi du jour, Cube et Tournis.']],
+    tower: [['n', 'Nouvelle partie en neuf chapitres : trois pièces pour commencer, puis une nouveauté à la fois, avec Truelle pour t’expliquer.'], ['m', 'Une règle ne compte que deux jours après l’arrivée de ses outils. Ta partie en cours garde tout.'], ['c', 'Une nouvelle pièce se place d’elle-même à un étage que l’ascenseur dessert.']] } },
+  { n: 25, d: '29 décembre', t: 'Arrows : tout tient à l’écran', p: 'Grâce à un retour de joueur.', j: {
     fleches: [['m', 'Fini le zoom obligatoire : les grandes grilles tiennent à l’écran. Elles sont plus emmêlées, pas plus grandes.'], ['m', 'On découvre les modes en avançant : défi du jour au niveau 5, Tournis au niveau 10. Si tu y as déjà joué, tu les gardes.']] } },
-{ n: 24, d: '29 décembre', t: 'Garde tes parties', p: 'Nouveau bouton en haut : connecte-toi avec Google (15 ans ou plus) pour retrouver tes parties sur un autre téléphone. Jusqu’à 3 joueurs par compte. Sans compte, rien ne change.', j: {} },
+  { n: 24, d: '29 décembre', t: 'Garde tes parties', p: 'Nouveau bouton en haut : connecte-toi avec Google (15 ans ou plus) pour retrouver tes parties sur un autre téléphone. Jusqu’à 3 joueurs par compte. Sans compte, rien ne change.', j: {} },
   { n: 23, d: '29 décembre', t: 'Tower : faire les comptes', j: {
     tower: [['n', 'Dans Construire, un ×18 près de chaque icône dit combien tu en as déjà, ×0 ce qui te manque.'], ['n', 'Suivi, Comptes : le bilan d’hier en grand, recettes, charges et moyenne sur 7 jours. Le gain par jour s’affiche aussi en haut.']] } },
-  { n: 22, d: '28 décembre', t: 'Pour améliorer les jeux', p: 'Academy note désormais le temps joué, les boutons utilisés, les refus, les pannes et la progression. Jamais ton nom ni ton e-mail. Tu peux voir le détail et couper ce suivi avec « Ce que le jeu retient », en bas de l’accueil ou dans Réglages.', j: {} },
+  { n: 22, d: '28 décembre', t: 'Pour améliorer les jeux', p: 'L’app note désormais le temps joué, les boutons utilisés, les refus, les pannes et la progression. Jamais ton nom ni ton e-mail. Tu peux voir le détail et couper ce suivi avec « Ce que le jeu retient », en bas de l’accueil ou dans Réglages.', j: {} },
   { n: 21, d: '28 décembre', t: 'Vos retours de test', j: {
     fleches: [['n', 'Mode Tournis (dans Réglages) : les flèches pivotent, avancent et se retournent. Il reste toujours une sortie.'], ['n', 'Des étoiles, ton temps et tes records à chaque grille. Tu choisis où commencer.'], ['m', 'La flèche qui gêne se montre. Retoucher une flèche rouge ne coûte plus de goutte.']],
     sudoku: [['n', 'Un bouton Indice qui montre où regarder, sans donner le chiffre.'], ['m', 'Les bravos sont sous les chiffres, les notes sont plus grandes, et tes records s’enrichissent.'], ['c', 'Plus de compliment juste après une erreur, et une case fausse se corrige d’un toucher.']],
@@ -27,9 +32,9 @@ const NEWS = [
     hospital: [['n', 'Un tuto guidé au début de chaque partie : une consigne à la fois, une flèche sur la prochaine chose à toucher. À revoir quand tu veux, dans le menu ☰.']], tower: [['n', 'Un tuto guidé au début de chaque partie : une consigne à la fois, une flèche sur la prochaine chose à toucher. À revoir quand tu veux, dans le menu ☰.']], ant: [['n', 'Un tuto guidé au début de chaque partie : une consigne à la fois, une flèche sur la prochaine chose à toucher. À revoir quand tu veux, dans le menu ☰.']] } },
   { n: 15, d: '27 décembre', t: 'Hospital voit grand', j: {
     hospital: [['n', 'Tout nouveau style : couleurs aquarelle, lumière du matin, haies et cerisiers.'], ['n', '5 salles de soin et 12 maladies de plus, de la fièvre du samedi soir à la lévitation.'], ['n', 'De quoi dépenser : 8 grands projets, 4 agrandissements du terrain, 3 étoiles d’équipement par salle.'], ['n', 'Un onglet Objets, avec horloge, radio, ventilateur… Chacun s’améliore deux fois : touche-le une fois posé.'], ['m', 'Le labo ouvre de nouvelles salles de soin en avance et améliore les traitements.'], ['m', 'Trois étapes de plus, et un déblocage toutes les 2 ou 3 minutes.']] } },
-  { n: 14, d: '27 décembre', t: 'Flèches se corse', j: {
+  { n: 14, d: '27 décembre', t: 'Arrows se corse', j: {
     fleches: [['m', 'La difficulté monte vraiment : grilles jusqu’à 28 × 38, plus de cent flèches, et de moins en moins de départs possibles. Un pic tous les 5 niveaux.'], ['n', 'Zoome et promène-toi à deux doigts. « Tout voir » revient à la grille entière.'], ['m', 'Sur une grande grille, un toucher de loin zoome au lieu de te coûter une goutte.']] } },
-  { n: 13, d: '27 décembre', t: 'Ant s’illumine', j: {
+  { n: 13, d: '27 décembre', t: 'Colony s’illumine', j: {
     ant: [['n', 'Tout nouveau décor : terre bleu nuit, chaque chambre a sa lumière, et creuser fait reculer l’ombre.'], ['n', 'Les fourmis ont été entièrement redessinées. Le métier se voit : lanterne dorée, foulard, fleur ou casque-feuille.']] } },
   { n: 12, d: '27 décembre', t: 'Hospital passe la vitesse supérieure', j: {
     hospital: [['m', 'Étapes plus courtes, internes formés plus vite, et nouvelles salles débloquées dès 3 patients soignés.'], ['n', 'Le pourcentage d’avancement de l’étape s’affiche en haut de l’écran.'], ['c', 'Les mises à jour arrivent maintenant même si tu restes dans un jeu.']],
@@ -48,7 +53,7 @@ const NEWS = [
     tower: [['m', 'Dans Suivi, Capacités : chaque jauge va de « Manque » à « Trop », avec la bonne zone au milieu.'], ['c', 'Dans Suivi, Travaux : une construction n’est plus accusée d’une baisse de moral qui vient d’ailleurs.']] } },
   { n: 7, d: '27 décembre', t: 'Rejouer, et voir ses limites', j: {
     sudoku: [['c', 'Grille finie ? Une nouvelle est proposée sous la grille, au même niveau ou à un autre.']],
-    hospital: [['m', 'Une barrière entoure le terrain, et un tracé jaune apparaît quand tu construis.'], ['n', 'Bouton à trois barres : reprendre, nouvelle partie ou tous les jeux. Il est aussi dans Tower et Ant.']],
+    hospital: [['m', 'Une barrière entoure le terrain, et un tracé jaune apparaît quand tu construis.'], ['n', 'Bouton à trois barres : reprendre, nouvelle partie ou tous les jeux. Il est aussi dans Tower et Colony.']],
     tower: [['m', 'Palissade des deux côtés, hauteur maximale indiquée, et compteur d’étages sur 29.']],
     ant: [['m', 'La fourmilière est entourée de roche. Impossible de creuser plus loin, et le jeu le dit.']] } },
   { n: 6, d: '27 décembre', t: 'Le sudoku entre en scène', j: {
