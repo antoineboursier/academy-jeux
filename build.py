@@ -21,6 +21,6 @@ for g,c in(('hospital','#a4d86a'),('tower','#a9cfc4'),('ant','#1a1548'),('fleche
 json.dump({'id':'/','name':NOM,'short_name':NOM,'description':'Jeux de gestion et de réflexion, sans pub, jouables hors ligne.','lang':'fr','start_url':'./','scope':'./','display':'standalone','background_color':'#16323f','theme_color':'#16323f','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(D+'manifest.webmanifest','w'),ensure_ascii=False)
 open(D+'index.html','w').write(open(R+'app/index.html').read().replace('<title>Linu Games</title>',f'<title>{NOM}</title>').replace('<h1>Linu Games</h1>',f'<h1>{NOM}</h1>').replace('content="Linu Games"',f'content="{NOM}"').replace('<script src="nouveautes.js"></script>','<script src="nouveautes.js"></script><script src="suivi.js"></script><script src="compte.js"></script>'))
 fs=sorted(os.path.relpath(p,D) for p in glob.glob(D+'**/*',recursive=True) if os.path.isfile(p)); v=hashlib.sha1(b''.join(open(D+f,'rb').read() for f in fs)).hexdigest()[:10]
-urls=[('./'+f[:-10] if f.endswith('index.html') else f) for f in fs]
+urls={('./'+f[:-10] if f.endswith('index.html') else f):hashlib.sha1(open(D+f,'rb').read()).hexdigest()[:10] for f in fs}
 open(D+'sw.js','w').write(open(R+'app/sw.js').read().replace('__V__',v).replace('__FILES__',json.dumps(urls)))
 print(v,len(fs),sum(os.path.getsize(D+f) for f in fs)//1024,'Ko')
