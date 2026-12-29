@@ -1,4 +1,4 @@
-// Ant Academy : fourmilière-école en coupe.
+// Colony : fourmilière-école en coupe.
 const W = 96, H = 46, C = 16, EX = 46, DAY = 80, NEST = 91; // y = -1 : surface, y >= 0 : sous terre
 const CH = {
   reine: { n: 'Chambre royale', cost: 0, col: '#d9a03f', d: 'La reine y pond. 4 couveuses.' },

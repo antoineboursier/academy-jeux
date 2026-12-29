@@ -1,4 +1,4 @@
-// Flèches : vider la grille en faisant sortir les flèches dont la voie est libre.
+// Arrows : vider la grille en faisant sortir les flèches dont la voie est libre.
 const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]], NOM = ['le haut', 'la droite', 'le bas', 'la gauche'];
 let S, L, occ, view = { z: 1, x: 0, y: 0 }, anim = [], pre = null, hint = -1, foc = -1, dirty = true, geo = {}, spin = null, wait = 0;
 

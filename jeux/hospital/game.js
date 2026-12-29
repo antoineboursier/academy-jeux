@@ -1,4 +1,4 @@
-// Hospital Academy : hôpital-école isométrique.
+// Hospital : hôpital-école isométrique.
 let W = 26, H = 20; const EX = 13, DAY = 90, TW = 32, TH = 16;
 const CATS = { acc: 'Diagnostic', soin: 'Soins', eq: 'Équipe', conf: 'Toilettes', obj: 'Objets', proj: 'Grands projets' };
 const ROOMS = {
