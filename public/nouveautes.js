@@ -1,6 +1,12 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 34, d: '30 décembre', t: 'Grâce à vos parties d’essai', p: 'Des blocages levés, des consignes plus courtes et des explications là où il en manquait.', j: {
+    hospital: [['c', 'Le guide ne reprend plus la salle que tu es en train de poser.'], ['m', 'Ouvre plus tôt. Une salle dit ce qui lui manque, et quoi faire quand la file s’allonge.']],
+    tower: [['c', 'Plus de « Touche Construire » après la construction.'], ['m', 'On sait quand arrive la pièce demandée par une étoile. Les impôts attendent quelques jours.']],
+    ant: [['c', 'La champignonnière coûte moins que ta réserve. La faim ne vide plus la colonie, et une cueillette d’urgence te sort d’affaire.'], ['m', 'Une nouvelle chambre se propose d’elle-même à un bon endroit.']],
+    fleches: [['m', 'Une flèche libérée n’est plus rouge. « Continuer » laisse une étoile.']],
+    sudoku: [['m', 'Le chiffre gardé allumé, les essais et les déductions fortes sont mieux expliqués.']] } },
   { n: 33, d: '30 décembre', t: 'Tes temps, bientôt comparés', p: 'L’app note désormais le temps de chaque grille réussie dans Arrows et Sudoku, sans savoir qui tu es, pour te proposer plus tard des défis.', j: {} },
   { n: 32, d: '30 décembre', t: 'Moins de questions sur tes parties', p: 'Grâce à un retour de joueur. L’app ne prend plus ta propre partie pour une autre, et quand tu choisis entre deux parties, elle retient ta réponse.', j: {} },
   { n: 31, d: '29 décembre', t: 'Sudoku : des notes plus nettes', p: 'Grâce à un retour de joueur.', j: {

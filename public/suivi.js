@@ -1,7 +1,7 @@
 // Suivi anonyme (claude/plan-suivi-joueurs-academy.md, niveau A). Ni nom, ni e-mail, ni position, ni outil tiers.
 // Rien n'est mesuré tant que URL et CLE sont vides, ni sur la version Test, ni par un robot.
 {
-const URL_ = 'https://jacbrklhloenihpciarw.supabase.co', CLE = 'sb_publishable_s9lfVI8lnQBWeSEMpGEfFQ_zx8T_2pI', SITE = 'academy-jeux.vercel.app', V = '33';
+const URL_ = 'https://jacbrklhloenihpciarw.supabase.co', CLE = 'sb_publishable_s9lfVI8lnQBWeSEMpGEfFQ_zx8T_2pI', SITE = 'academy-jeux.vercel.app', V = '34';
 const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };
 const essai = mem('academy-suivi-essai'), url = essai || URL_;
 const actif = !!url && (!!essai || location.hostname === SITE && !navigator.webdriver);
