@@ -67,7 +67,7 @@ if (actif) {
     hospital: () => [S.year, { etape: S.year, jour: S.day, gueris: S.st.cured, diplomes: S.st.grad, perdus: S.st.lost, reputation: Math.round(S.rep), salles: S.rooms.length, equipe: S.staff.length, caisse: tranche(S.money), pct: Math.round(100 * YEARS[S.year].g.reduce((a, [, f]) => { const [x, y] = f(); return a + Math.min(1, x / y); }, 0) / (YEARS[S.year].g.length || 1)) }],
     tower: () => [S.rank, { etoiles: S.rank, jour: S.day, etudiants: nStu(), etages: floors().length, moral: Math.round(S.ppl.filter(p => !p.v).reduce((a, p) => a + p.sat, 0) / (nStu() || 1)), pieces: S.rooms.length, caisse: tranche(S.money) }],
     ant: () => [S.year, { saison: S.year, jour: S.day, fourmis: S.ants.length, chambres: S.ch.length, pertes: S.st.lost, reserves: Math.round(S.food), faim: S.hungry ? 1 : 0, raids: S.st.raids || 0 }],
-    fleches: () => [`${S.lvl}.${S.tlvl}.${S.st.won}.${S.miss}`, { gouttes: S.life, ratees: S.miss, restantes: rest(), niveau: S.lvl, tournis: S.tlvl, grilles: S.st.won, etoiles: S.st.stars || 0, temps: S.sec, mode: S.mode }],
+    fleches: () => [`${S.lvl}.${S.tlvl}.${S.clvl}.${S.st.won}.${S.miss}`, { gouttes: S.life, ratees: S.miss, restantes: rest(), niveau: S.lvl, tournis: S.tlvl, cube: S.clvl, grilles: S.st.won, etoiles: S.st.stars || 0, temps: S.sec, mode: S.mode }],
     sudoku: () => { const n = Object.values(S.st.dif).reduce((a, x) => a + x.n, 0); return [`${n}.${S.err}`, { restantes: S.p ? S.val.filter((v, i) => v !== S.sol[i]).length : 0, grilles: n, niveau: S.dif, temps: S.sec, erreurs: S.err, indice: S.help, fortes: S.deep || 0 }]; }
   };
   let cle = null, dernier = 0;
