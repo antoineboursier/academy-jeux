@@ -30,7 +30,20 @@ if (actif) {
   let actif = 0, geste = performance.now();
   for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(ev, () => { geste = performance.now(); }, true);
   setInterval(() => { if (!document.hidden && performance.now() - geste < 120000) actif++; }, 1000);
-  const clore = () => { if (!depuis) return; const d = Math.round((performance.now() - depuis) / 1000); depuis = 0; if (d < 1 && !Object.keys(z).length) return; releve(true); const top = Object.fromEntries(Object.entries(z).sort((a, b) => b[1] - a[1]).slice(0, 30)); note('session_end', { d, da: Math.min(actif, d), z: top, ecran: der }); z = {}; actif = 0; }; // borné : au-delà de 2000 octets la base refuse la ligne
+  // Fluidité, jointe à session_end (champ p) : c ouverture complète et a premier affichage (ms), i images par seconde, l % d'images lentes (> 50 ms), g gels (> 250 ms),
+  // r pire réponse à un geste (ms), rl réponses lentes (> 200 ms), h joué sans réseau, w servi depuis l'appareil, m cœurs du processeur
+  const f = { n: 0, s: 0, l: 0, g: 0, r: 0, rl: 0 }, vu0 = !document.hidden; let av = 0, dit = false, sans = !navigator.onLine;
+  addEventListener('offline', () => sans = true);
+  if (['hospital', 'tower', 'ant'].includes(JEU)) { const tic = t => { requestAnimationFrame(tic); const d = t - av; if (av && !document.hidden && d < 5000) { f.n++; f.s += d; if (d > 50) f.l++; if (d > 250) f.g++; } av = document.hidden ? 0 : t; }; requestAnimationFrame(tic); }
+  try { new PerformanceObserver(l => l.getEntries().forEach(e => { if (e.interactionId) { f.r = Math.max(f.r, e.duration); if (e.duration > 200) f.rl++; } })).observe({ type: 'event', durationThreshold: 40 }); } catch {}
+  const fluide = () => {
+    const p = { h: sans || !navigator.onLine ? 1 : 0, m: navigator.hardwareConcurrency || 0 }, n = performance.getEntriesByType('navigation')[0];
+    if (!dit && vu0 && n?.loadEventEnd) { dit = true; p.c = Math.round(n.loadEventEnd); p.a = Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime || 0); p.w = n.workerStart > 0 ? 1 : 0; }
+    if (f.n > 60) Object.assign(p, { i: Math.round(1000 * f.n / f.s), l: Math.round(1000 * f.l / f.n) / 10, g: f.g });
+    if (f.r) Object.assign(p, { r: Math.round(f.r), rl: f.rl });
+    f.n = f.s = f.l = f.g = f.r = f.rl = 0; sans = !navigator.onLine; return p;
+  };
+  const clore = () => { if (!depuis) return; const d = Math.round((performance.now() - depuis) / 1000); depuis = 0; if (d < 1 && !Object.keys(z).length) return; releve(true); const top = Object.fromEntries(Object.entries(z).sort((a, b) => b[1] - a[1]).slice(0, 30)); note('session_end', { d, da: Math.min(actif, d), z: top, ecran: der, p: fluide() }); z = {}; actif = 0; }; // borné : au-delà de 2000 octets la base refuse la ligne
   addEventListener('visibilitychange', () => { if (document.hidden) { clore(); envoyer(); } else depuis = geste = performance.now(); });
   addEventListener('pagehide', () => { clore(); envoyer(); });
   addEventListener('online', envoyer);
@@ -81,7 +94,7 @@ if (actif) {
   const MOI = 'Ce que le jeu retient';
   function info() {
     const coupe = off();
-    Kit.modal(MOI, '<p>Pour améliorer les jeux, Linu Games note ce qui se passe pendant une partie : le temps joué, les écrans ouverts, les boutons utilisés, les refus, les pannes et ta progression.</p><p>Jamais ton nom, ton e-mail ni l’endroit où tu es. Ton appareil porte un numéro tiré au hasard, changé au bout de 13 mois. Rien n’est vendu ni prêté, et tout est effacé après 13 mois.</p>' + (typeof Compte !== "undefined" && Compte.c?.profil?.suivi ? '<p>Avec ton accord, la progression est reliée à ton pseudo. Tu peux l’arrêter dans Mon compte.</p>' : '') + `<p><b>Le suivi est ${coupe ? 'coupé' : 'activé'} sur cet appareil.</b></p>`,
+    Kit.modal(MOI, '<p>Pour améliorer les jeux, Linu Games note ce qui se passe pendant une partie : le temps joué, les écrans ouverts, les boutons utilisés, les refus, les pannes, la fluidité et ta progression.</p><p>Jamais ton nom, ton e-mail ni l’endroit où tu es. Ton appareil porte un numéro tiré au hasard, changé au bout de 13 mois. Rien n’est vendu ni prêté, et tout est effacé après 13 mois.</p>' + (typeof Compte !== "undefined" && Compte.c?.profil?.suivi ? '<p>Avec ton accord, la progression est reliée à ton pseudo. Tu peux l’arrêter dans Mon compte.</p>' : '') + `<p><b>Le suivi est ${coupe ? 'coupé' : 'activé'} sur cet appareil.</b></p>`,
       [['Fermer', null, 'go'], coupe ? ['Réactiver le suivi', () => mem('academy-suivi-off', null)] : ['Couper le suivi', () => { mem('academy-suivi-off', '1'); mem('academy-suivi-q', null); mem('academy-suivi-id', null); }]]);
   }
   const pied = document.getElementById('foot');

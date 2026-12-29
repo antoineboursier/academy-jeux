@@ -26,3 +26,15 @@ for v,l in J.items():
     print(f"  3. Séance typique : {mn(statistics.median(jouees) if jouees else 0)} ({len(jouees)} séances)")
     j7=sum(1 for d in jours if (auj-d).days<7); r=lambda n:'pas encore' if (auj-prem).days<n else ('oui' if prem+dt.timedelta(n) in jours else 'non')
     print(f"  4. Jours joués sur les 7 derniers : {j7}. Revenu le lendemain : {r(1)}, à 7 jours : {r(7)}")
+
+# Fluidité, par jeu et par type d'appareil (champ p de session_end, depuis la version 30)
+def q(l,x): l=sorted(l); return l[min(len(l)-1,int(len(l)*x))] if l else None
+F=defaultdict(list)
+for e in ev:
+    p=e['data'].get('p') if e['nom']=='session_end' else None
+    if p: F[(e['jeu'],e['appareil'])].append(p)
+print('\nFLUIDITÉ (3 relevés sur 4 font au moins aussi bien ; repères : affichage 1800 ms, réponse 200 ms, 50 images/s)')
+if not F: print('  aucun relevé pour l’instant')
+for (g,a),l in sorted(F.items()):
+    v=lambda c,x=.75:q([p[c] for p in l if p.get(c) is not None],x); t=lambda x,u:'-' if x is None else f'{x}{u}'
+    print(f"  {g}, {a} ({len(l)} relevés) : affichage {t(v('a'),' ms')}, ouverture {t(v('c'),' ms')}, images/s {t(v('i',.25),'')}, images lentes {t(v('l'),' %')}, gels {sum(p.get('g',0) for p in l)}, pire réponse {t(v('r'),' ms')}, sans réseau {sum(p['h'] for p in l)}")
