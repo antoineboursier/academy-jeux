@@ -90,6 +90,9 @@ if (actif) {
   }
   setInterval(() => { if (document.hidden) return; if (Kit.tu && !Kit.tu.steps.mini && Kit.tu.i !== pas) note('tuto_step', { pas: pas = Kit.tu.i }); releve(); }, 2000);
 
+  // Grille réussie : notée à la victoire, avant que le jeu remette le chrono à zéro (un « progres » avec fin: 1)
+  window.Reussite = d => note('progres', { fin: 1, ...d });
+
   // La page qui explique, et l'interrupteur
   const MOI = 'Ce que le jeu retient';
   function info() {

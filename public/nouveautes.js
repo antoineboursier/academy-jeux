@@ -1,6 +1,7 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 33, d: '30 décembre', t: 'Tes temps, bientôt comparés', p: 'L’app note désormais le temps de chaque grille réussie dans Arrows et Sudoku, sans savoir qui tu es, pour te proposer plus tard des défis.', j: {} },
   { n: 32, d: '30 décembre', t: 'Moins de questions sur tes parties', p: 'Grâce à un retour de joueur. L’app ne prend plus ta propre partie pour une autre, et quand tu choisis entre deux parties, elle retient ta réponse.', j: {} },
   { n: 31, d: '29 décembre', t: 'Sudoku : des notes plus nettes', p: 'Grâce à un retour de joueur.', j: {
     sudoku: [['c', 'Les notes au crayon sont un peu plus petites et ne sont plus coupées au bord des cases.']] } },
