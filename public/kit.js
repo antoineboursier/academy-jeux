@@ -6,6 +6,16 @@ const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random(
 const pick = a => a[Math.random() * a.length | 0];
 const eur = n => Math.round(n).toLocaleString('fr-FR') + '\u00a0€';
 
+// Copies de secours : avant de remplacer ou de retirer une partie, on en garde une ici (six par jeu et par joueur). Rien d'autre ne les efface.
+const Secours = {
+  base() { return this.b ??= new Promise((ok, non) => { const r = indexedDB.open('linu-secours', 1); r.onupgradeneeded = () => r.result.createObjectStore('c', { keyPath: 'n', autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => non(r.error); }); },
+  async fait(mode, f) { const t = (await this.base()).transaction('c', mode), s = t.objectStore('c'); let v; f(s, x => v = x); return new Promise((ok, non) => { t.oncomplete = () => ok(v); t.onerror = t.onabort = () => non(t.error); }); },
+  joueur() { try { return JSON.parse(localStorage.getItem('academy-compte'))?.profil?.id || JSON.parse(localStorage.getItem('academy-proprio')) || ''; } catch { return ''; } },
+  tout() { return this.fait('readonly', (s, v) => { s.getAll().onsuccess = e => v(e.target.result); }); },
+  async ranger(jeu, r, j = this.joueur()) { if (!r?.s) return; try { const l = (await this.tout()).filter(c => c.jeu === jeu && c.j === j); if (l.some(c => c.t === r.t)) return; await this.fait('readwrite', s => { s.add({ jeu, j, t: r.t, l: r.l || '', s: r.s, quand: Date.now() }); l.sort((a, b) => a.quand - b.quand).slice(0, Math.max(0, l.length - 5)).forEach(c => s.delete(c.n)); }); } catch (e) { console.warn('secours', e); } },
+  async liste(j = this.joueur()) { try { return (await this.tout()).filter(c => c.j === j).sort((a, b) => b.t - a.t); } catch { return []; } },
+  async vider(j) { try { const l = await this.tout(); await this.fait('readwrite', s => l.forEach(c => (j === undefined || c.j === j) && s.delete(c.n))); } catch {} }
+};
 const Kit = {
   // ---------- Sauvegarde ----------
   // Copie locale à chaque enregistrement, copie cloud (privée, par personne) toutes les 15 s au plus.
@@ -30,7 +40,9 @@ const Kit = {
     best() { const l = this.local(), c = this.cloud; return !l ? c : !c ? l : c.t > l.t ? c : l; },
     put(obj, force) {
       const rec = { t: Date.now(), s: JSON.stringify(obj, (k, v) => typeof v === 'number' && v % 1 ? Math.round(v * 1000) / 1000 : v) }; if (this.label) rec.l = this.label(obj);
-      try { localStorage.setItem(this.key, JSON.stringify(rec)); } catch {}
+      const jour = new Date().toDateString(), kj = 'academy-jour-' + this.key; try { if (localStorage.getItem(kj) !== jour) { localStorage.setItem(kj, jour); Secours.ranger(this.key, this.local()); } } catch {} // une copie par jour
+      const txt = JSON.stringify(rec), ecrire = () => { try { localStorage.setItem(this.key, txt); return 1; } catch { return 0; } };
+      if (!ecrire()) { for (const j of ['hospital', 'tower', 'ant', 'fleches', 'sudoku']) try { localStorage.removeItem(j + '-avant'); } catch {} if (!ecrire() && !this.plein) { this.plein = 1; Kit.modal('Sauvegarde impossible', '<p>Ton appareil n’a plus de place pour enregistrer la partie. Libère un peu d’espace, puis reviens dans le jeu.</p>', [['Compris', null, 'go']]); } }
       if (this.state === 'ok' && this.allow && !this.busy && (force || Date.now() - this.lastSent > 15000)) {
         this.busy = true; this.lastSent = Date.now();
         this.doc.set(rec).then(() => { this.cloud = rec; this.err = 0; }, e => { this.err = 1; console.warn('cloud', e); }).finally(() => this.busy = false);
@@ -191,8 +203,8 @@ const Kit = {
     this.G = G; const S = this.store, app = document.documentElement.dataset.app; let playing = false, base = 0; S.label = o => G.resume(o);
     const save = f => { if (playing && !G.over?.()) S.put(G.dump(), f); };
     const parse = r => { try { return JSON.parse(r.s); } catch { return null; } };
-    const start = rec => { const o = rec && parse(rec); base = rec?.t || 0; if (o) G.load(o); else { G.fresh(); if (S.state !== 'attente') S.allow = true; } playing = true; S.allow = S.state !== 'attente'; $('#title').hidden = true; $('#hud').hidden = $('#bar').hidden = false; this.close(); this.setSpeed(1); this.tutoOff(); G.started?.(!!o); save(); };
-    this.restart = () => { this.tutoOff(); G.fresh(); G.started?.(false); this.close(); save(true); this.setSpeed(1); };
+    const start = rec => { const o = rec && parse(rec); base = rec?.t || 0; if (o) G.load(o); else { Secours.ranger(S.key, S.best()); G.fresh(); if (S.state !== 'attente') S.allow = true; } playing = true; S.allow = S.state !== 'attente'; $('#title').hidden = true; $('#hud').hidden = $('#bar').hidden = false; this.close(); this.setSpeed(1); this.tutoOff(); G.started?.(!!o); save(); };
+    this.restart = () => { save(); Secours.ranger(S.key, S.local()); this.tutoOff(); G.fresh(); G.started?.(false); this.close(); save(true); this.setSpeed(1); };
     this.saveNow = () => save(true);
     const title = () => {
       const r = S.best(), o = r && parse(r); $('#cont').hidden = !o; if (o) $('#cont').textContent = 'Continuer : ' + G.resume(o); $('#new').className = o ? '' : 'go';
@@ -208,7 +220,7 @@ const home = () => { save(true); location.href = '../'; };
       const b = document.createElement('button'); b.className = 'th'; b.innerHTML = this.ic('home') + '<span>Accueil</span>'; b.onclick = home; $('#title .btns').append(b);
     }
     try { this.mute = localStorage.getItem('rx-mute') === '1'; } catch {}
-    this.askNew = () => this.modal('Nouvelle partie ?', '<p>La partie en cours sera effacée pour de bon.</p>', [['Garder ma partie', null, 'go'], ['Tout recommencer', () => this.restart(), 'bad']]);
+    this.askNew = () => this.modal('Nouvelle partie ?', '<p>La partie en cours sera remplacée. Une copie reste dans Mon compte, sur l’accueil.</p>', [['Garder ma partie', null, 'go'], ['Tout recommencer', () => this.restart(), 'bad']]);
     { const exit = () => { save(true); location.href = '../'; }, h = document.createElement('div'); h.className = 'speed'; h.innerHTML = `<button id="b-set" aria-label="Réglages">${this.ic('gear')}</button>`; $('#hud .speed').before(h);
       if (this.app) { const a = document.createElement('div'); a.className = 'speed hm'; a.innerHTML = `<button id="b-home" aria-label="Accueil des jeux">${this.ic('home')}</button>`; $('#hud').append(a); a.firstChild.onclick = exit; }
       h.firstChild.onclick = () => { save(true); const r = S.best(), o = r && parse(r); this.menu(o ? G.resume(o) + '. Partie sauvegardée.' : '', () => [['Sons', [this.optSon(), ...(G.opts?.() || [])]], ['Partie', [{ i: 'book', t: 'Journal', f: () => this.journal() }, ...(G.tuto ? [{ i: 'aide', t: 'Tuto', f: () => G.tuto() }] : []), { i: 'again', t: 'Nouvelle partie', f: this.askNew }, ...(this.app ? [{ i: 'home', t: 'Accueil', f: exit }] : [])]]]); }; }
