@@ -1,6 +1,9 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 28, d: '29 décembre', t: 'Hospital et Colony, pas à pas', p: 'Comme Tower : on commence petit, et le reste arrive en jouant.', j: {
+    hospital: [['n', 'Nouvelle partie en huit chapitres : trois salles pour commencer, puis une nouveauté à la fois, présentée par Bubu.'], ['m', 'Saletés, fatigue et envies pressantes attendent que tu aies de quoi t’en occuper.']],
+    ant: [['n', 'Nouvelle partie en six chapitres : d’abord l’école, puis les métiers, les œufs, les trésors et la défense, avec Miette.'], ['m', 'Ta partie en cours garde tout. En recommençant, tu peux tout ouvrir d’un coup.']] } },
   { n: 27, d: '29 décembre', t: 'Academy devient Linu Games', p: 'Un petit dragon t’accueille à l’ouverture. Ant s’appelle maintenant Colony, et Flèches devient Arrows. Tes parties ne bougent pas.', j: {
     tower: [['m', 'Plus de fenêtres à ouvrir et fermer. Contre la chaleur : stores, clims et toit végétalisé.'], ['c', 'Le toit végétalisé couvre maintenant toutes les terrasses, pas seulement le dernier étage.']] } },
   { n: 26, d: '29 décembre', t: 'Le Cube, et Tower pas à pas', p: 'Toujours grâce à vos retours.', j: {

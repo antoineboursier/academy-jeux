@@ -1,7 +1,7 @@
 // Suivi anonyme (claude/plan-suivi-joueurs-academy.md, niveau A). Ni nom, ni e-mail, ni position, ni outil tiers.
 // Rien n'est mesuré tant que URL et CLE sont vides, ni sur la version Test, ni par un robot.
 {
-const URL_ = 'https://jacbrklhloenihpciarw.supabase.co', CLE = 'sb_publishable_s9lfVI8lnQBWeSEMpGEfFQ_zx8T_2pI', SITE = 'academy-jeux.vercel.app', V = '27';
+const URL_ = 'https://jacbrklhloenihpciarw.supabase.co', CLE = 'sb_publishable_s9lfVI8lnQBWeSEMpGEfFQ_zx8T_2pI', SITE = 'academy-jeux.vercel.app', V = '28';
 const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };
 const essai = mem('academy-suivi-essai'), url = essai || URL_;
 const actif = !!url && (!!essai || location.hostname === SITE && !navigator.webdriver);
@@ -64,9 +64,9 @@ if (actif) {
   // Progression : un relevé quand elle change
   const tranche = n => n < 0 ? -1 : n < 1e4 ? 0 : n < 5e4 ? 1 : n < 2e5 ? 2 : n < 1e6 ? 3 : 4;
   const RELEVE = {
-    hospital: () => [S.year, { etape: S.year, jour: S.day, gueris: S.st.cured, diplomes: S.st.grad, perdus: S.st.lost, reputation: Math.round(S.rep), salles: S.rooms.length, equipe: S.staff.length, caisse: tranche(S.money), pct: Math.round(100 * YEARS[S.year].g.reduce((a, [, f]) => { const [x, y] = f(); return a + Math.min(1, x / y); }, 0) / (YEARS[S.year].g.length || 1)) }],
+    hospital: () => [`${S.year}.${S.chap}`, { etape: S.year, chapitre: S.chap, jour: S.day, gueris: S.st.cured, diplomes: S.st.grad, perdus: S.st.lost, reputation: Math.round(S.rep), salles: S.rooms.length, equipe: S.staff.length, caisse: tranche(S.money), pct: Math.round(100 * YEARS[S.year].g.reduce((a, [, f]) => { const [x, y] = f(); return a + Math.min(1, x / y); }, 0) / (YEARS[S.year].g.length || 1)) }],
     tower: () => [`${S.rank}.${S.ch}`, { etoiles: S.rank, chapitre: S.ch, jour: S.day, etudiants: nStu(), etages: floors().length, moral: Math.round(S.ppl.filter(p => !p.v).reduce((a, p) => a + p.sat, 0) / (nStu() || 1)), pieces: S.rooms.length, caisse: tranche(S.money) }],
-    ant: () => [S.year, { saison: S.year, jour: S.day, fourmis: S.ants.length, chambres: S.ch.length, pertes: S.st.lost, reserves: Math.round(S.food), faim: S.hungry ? 1 : 0, raids: S.st.raids || 0 }],
+    ant: () => [`${S.year}.${S.chap}`, { saison: S.year, chapitre: S.chap, jour: S.day, fourmis: S.ants.length, chambres: S.ch.length, pertes: S.st.lost, reserves: Math.round(S.food), faim: S.hungry ? 1 : 0, raids: S.st.raids || 0 }],
     fleches: () => [`${S.lvl}.${S.tlvl}.${S.clvl}.${S.st.won}.${S.miss}`, { gouttes: S.life, ratees: S.miss, restantes: rest(), niveau: S.lvl, tournis: S.tlvl, cube: S.clvl, grilles: S.st.won, etoiles: S.st.stars || 0, temps: S.sec, mode: S.mode }],
     sudoku: () => { const n = Object.values(S.st.dif).reduce((a, x) => a + x.n, 0); return [`${n}.${S.err}`, { restantes: S.p ? S.val.filter((v, i) => v !== S.sol[i]).length : 0, grilles: n, niveau: S.dif, temps: S.sec, erreurs: S.err, indice: S.help, fortes: S.deep || 0 }]; }
   };
