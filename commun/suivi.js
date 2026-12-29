@@ -81,7 +81,7 @@ if (actif) {
   const MOI = 'Ce que le jeu retient';
   function info() {
     const coupe = off();
-    Kit.modal(MOI, '<p>Pour améliorer les jeux, Linu Games note ce qui se passe pendant une partie : le temps joué, les écrans ouverts, les boutons utilisés, les refus, les pannes et ta progression.</p><p>Jamais ton nom, ton e-mail ni l’endroit où tu es. Ton appareil porte un numéro tiré au hasard, changé au bout de 13 mois. Rien n’est vendu ni prêté, et tout est effacé après 13 mois.</p>' + `<p><b>Le suivi est ${coupe ? 'coupé' : 'activé'} sur cet appareil.</b></p>`,
+    Kit.modal(MOI, '<p>Pour améliorer les jeux, Linu Games note ce qui se passe pendant une partie : le temps joué, les écrans ouverts, les boutons utilisés, les refus, les pannes et ta progression.</p><p>Jamais ton nom, ton e-mail ni l’endroit où tu es. Ton appareil porte un numéro tiré au hasard, changé au bout de 13 mois. Rien n’est vendu ni prêté, et tout est effacé après 13 mois.</p>' + (typeof Compte !== "undefined" && Compte.c?.profil?.suivi ? '<p>Avec ton accord, la progression est reliée à ton pseudo. Tu peux l’arrêter dans Mon compte.</p>' : '') + `<p><b>Le suivi est ${coupe ? 'coupé' : 'activé'} sur cet appareil.</b></p>`,
       [['Fermer', null, 'go'], coupe ? ['Réactiver le suivi', () => mem('academy-suivi-off', null)] : ['Couper le suivi', () => { mem('academy-suivi-off', '1'); mem('academy-suivi-q', null); mem('academy-suivi-id', null); }]]);
   }
   const pied = document.getElementById('foot');

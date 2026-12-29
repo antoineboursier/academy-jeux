@@ -1,8 +1,9 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
-  { n: 24, d: '29 décembre', t: 'Academy devient Linu Games', p: 'Un petit dragon t’accueille à l’ouverture. Ant s’appelle maintenant Colony, et Flèches devient Arrows. Tes parties ne bougent pas.', j: {
+  { n: 25, d: '29 décembre', t: 'Academy devient Linu Games', p: 'Un petit dragon t’accueille à l’ouverture. Ant s’appelle maintenant Colony, et Flèches devient Arrows. Tes parties ne bougent pas.', j: {
     tower: [['m', 'Plus de fenêtres à ouvrir et fermer. Contre la chaleur : stores, clims et toit végétalisé.'], ['c', 'Le toit végétalisé couvre maintenant toutes les terrasses, pas seulement le dernier étage.']] } },
+  { n: 24, d: '29 décembre', t: 'Garde tes parties', p: 'Nouveau bouton en haut : connecte-toi avec Google (15 ans ou plus) pour retrouver tes parties sur un autre téléphone. Jusqu’à 3 joueurs par compte. Sans compte, rien ne change.', j: {} },
   { n: 23, d: '29 décembre', t: 'Tower : faire les comptes', j: {
     tower: [['n', 'Dans Construire, un ×18 près de chaque icône dit combien tu en as déjà, ×0 ce qui te manque.'], ['n', 'Suivi, Comptes : le bilan d’hier en grand, recettes, charges et moyenne sur 7 jours. Le gain par jour s’affiche aussi en haut.']] } },
   { n: 22, d: '28 décembre', t: 'Pour améliorer les jeux', p: 'L’app note désormais le temps joué, les boutons utilisés, les refus, les pannes et la progression. Jamais ton nom ni ton e-mail. Tu peux voir le détail et couper ce suivi avec « Ce que le jeu retient », en bas de l’accueil ou dans Réglages.', j: {} },
