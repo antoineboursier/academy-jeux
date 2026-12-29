@@ -1,6 +1,7 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 29, d: '29 décembre', t: 'Tes parties, mieux gardées', p: 'Se déconnecter ne retire plus tes parties de l’appareil. En te reconnectant, tu les retrouves toutes seules. Et si tu recommences par erreur, « Retrouver une ancienne partie » t’attend dans Mon compte, en haut de l’accueil.', j: {} },
   { n: 28, d: '29 décembre', t: 'Hospital et Colony, pas à pas', p: 'Comme Tower : on commence petit, et le reste arrive en jouant.', j: {
     hospital: [['n', 'Nouvelle partie en huit chapitres : trois salles pour commencer, puis une nouveauté à la fois, présentée par Bubu.'], ['m', 'Saletés, fatigue et envies pressantes attendent que tu aies de quoi t’en occuper.']],
     ant: [['n', 'Nouvelle partie en six chapitres : d’abord l’école, puis les métiers, les œufs, les trésors et la défense, avec Miette.'], ['m', 'Ta partie en cours garde tout. En recommençant, tu peux tout ouvrir d’un coup.']] } },

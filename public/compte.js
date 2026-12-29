@@ -47,15 +47,16 @@ const Compte = {
     const p = this.c?.profil?.id; if (!p) return 'sans'; const l = await this.api(`saves?profil=eq.${p}&select=jeu,t,rec`), sy = this.mem('academy-sync') || {}, duel = [];
     for (const jeu of this.JEUX) {
       const loc = this.mem(jeu), a = loc?.s ? loc : null, d = l.find(x => x.jeu === jeu); if (!a && !d || a && d && a.t === d.t) { if (d) this.vu(jeu, d.t); continue; }
-      if (!d || a && d.t === sy[jeu]) await this.envoyer(jeu, a); else if (!a || a.t === sy[jeu]) { this.mem(jeu, await this.clair(d.rec)); this.vu(jeu, d.t); } else duel.push([jeu, a, d]);
+      if (!d || a && d.t === sy[jeu]) await this.envoyer(jeu, a); else if (!a || a.t === sy[jeu]) { await Secours.ranger(jeu, a); this.mem(jeu, await this.clair(d.rec)); this.vu(jeu, d.t); } else duel.push([jeu, a, d]);
     }
-    for (const [jeu, a, d] of duel) { const choix = await demander(jeu, a, d.rec); if (choix === 'ici') await this.envoyer(jeu, a); else if (choix === 'ligne') { this.mem(jeu + '-avant', a); this.mem(jeu, await this.clair(d.rec)); this.vu(jeu, d.t); } else return 'attente'; }
+    for (const [jeu, a, d] of duel) { const choix = await demander(jeu, a, d.rec); if (choix === 'ici') await this.envoyer(jeu, a); else if (choix === 'ligne') { await Secours.ranger(jeu, a); this.mem(jeu + '-avant', a); this.mem(jeu, await this.clair(d.rec)); this.vu(jeu, d.t); } else return 'attente'; }
     return 'ok';
   },
+  async ranger() { for (const j of this.JEUX) await Secours.ranger(j, this.mem(j)); }, // copie de tout, au nom du joueur dont ce sont les parties
   vider() { for (const j of this.JEUX) this.mem(j, null), this.mem(j + '-avant', null); this.mem('academy-sync', null); },
   // Un numéro de suivi neuf par joueur ; relié au pseudo seulement avec l'accord
   async lier(p) { const id = this.uuid(); this.mem('academy-suivi-id', { id, t: Date.now() }); if (p?.suivi) await this.api('suivi_liens', 'POST', { visiteur: id, profil: p.id }, { Prefer: 'return=minimal' }).catch(() => {}); },
-  async choisir(p) { this.c = { ...this.c, profil: { id: p.id, pseudo: p.pseudo, suivi: p.suivi } }; await this.lier(p); },
+  async choisir(p) { this.c = { ...this.c, profil: { id: p.id, pseudo: p.pseudo, suivi: p.suivi } }; this.mem('academy-proprio', p.id); await this.lier(p); },
 
   // ---------- Dans un jeu ----------
   brancher() {

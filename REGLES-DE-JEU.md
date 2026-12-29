@@ -92,6 +92,7 @@ Types : `good`, `bad`, `cost` (dépense voulue), `info`.
 - **On peut toujours se relever** : une faillite propose une seconde chance.
 - **L'argent sert toujours à quelque chose.** S'il s'accumule, il manque un objectif, une salle ou un gros projet.
 - **Un palier toutes les 3 à 6 minutes** : une salle, une maladie, un objet ou une prime.
+- **Une partie ne disparaît jamais sans copie.** Avant de remplacer ou de retirer une sauvegarde, on appelle `Secours.ranger` (kit.js). Seul un effacement demandé par le joueur efface aussi les copies. Test : perte.mjs.
 - **On teste avec des parties simulées** avant de mettre en ligne, y compris une ancienne sauvegarde.
 
 ## 6. Accessibilité
