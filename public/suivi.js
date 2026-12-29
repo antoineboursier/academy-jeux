@@ -1,7 +1,7 @@
 // Suivi anonyme (claude/plan-suivi-joueurs-academy.md, niveau A). Ni nom, ni e-mail, ni position, ni outil tiers.
 // Rien n'est mesuré tant que URL et CLE sont vides, ni sur la version Test, ni par un robot.
 {
-const URL_ = 'https://jacbrklhloenihpciarw.supabase.co', CLE = 'sb_publishable_s9lfVI8lnQBWeSEMpGEfFQ_zx8T_2pI', SITE = 'academy-jeux.vercel.app', V = '33';
+const URL_ = 'https://jacbrklhloenihpciarw.supabase.co', CLE = 'sb_publishable_s9lfVI8lnQBWeSEMpGEfFQ_zx8T_2pI', SITE = 'academy-jeux.vercel.app', V = '34';
 const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };
 const essai = mem('academy-suivi-essai'), url = essai || URL_;
 const actif = !!url && (!!essai || location.hostname === SITE && !navigator.webdriver);
@@ -89,6 +89,9 @@ if (actif) {
     if (fin || r[0] !== cle || performance.now() - dernier > 180000) { cle = r[0]; dernier = performance.now(); note('progres', r[1]); }
   }
   setInterval(() => { if (document.hidden) return; if (Kit.tu && !Kit.tu.steps.mini && Kit.tu.i !== pas) note('tuto_step', { pas: pas = Kit.tu.i }); releve(); }, 2000);
+
+  // Grille réussie : notée à la victoire, avant que le jeu remette le chrono à zéro (un « progres » avec fin: 1)
+  window.Reussite = d => note('progres', { fin: 1, ...d });
 
   // La page qui explique, et l'interrupteur
   const MOI = 'Ce que le jeu retient';

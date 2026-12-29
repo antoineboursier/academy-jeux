@@ -152,6 +152,7 @@ let voir = 0, vide = 0;
 const clock = t => `${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 function win() {
   const perfect = !S.miss && !S.help, day = S.day, stars = S.cont ? 1 : Math.max(1, S.life), key = S.mode === 2 ? 'c' + S.clvl : S.mode ? 't' + S.tlvl : day ? 'd' + day : 'n' + S.lvl, rec = (S.st.rec ??= {}), old = rec[key], best = !S.help && (!old || S.sec < old); if (best) rec[key] = S.sec;
+  window.Reussite?.({ g: key, temps: S.sec, ratees: S.miss, aide: S.help ? 1 : 0 });
   S.st.won++; S.st.stars = (S.st.stars || 0) + stars; if (perfect) S.st.perf++; Kit.sfx('win'); if (day) { Rx.streak(S.st.streak); S.st.dayDone = day; }
   const bilan = `<p class="stars" role="img" aria-label="${stars} étoile${stars > 1 ? 's' : ''} sur 3">${[0, 1, 2].map(n => `<i class="${n < stars ? '' : 'off'}">★</i>`).join('')}</p><p>En ${clock(S.sec)}${old && best ? `, <b>record battu</b> (avant ${clock(old)})` : old ? `. Record : ${clock(old)}` : ''}.${S.cont ? ' Une étoile après « Continuer ».' : ''}</p>${stars < 3 ? '<p class="mute">Trois étoiles : vider la grille sans toucher une flèche bloquée.</p>' : ''}`, title = perfect ? 'Sans faute !' : 'Grille vidée';
   let msg, neuf = '', btn = 'Niveau suivant';
