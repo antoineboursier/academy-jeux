@@ -1,8 +1,11 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
-  { n: 26, d: '29 décembre', t: 'Academy devient Linu Games', p: 'Un petit dragon t’accueille à l’ouverture. Ant s’appelle maintenant Colony, et Flèches devient Arrows. Tes parties ne bougent pas.', j: {
+  { n: 27, d: '29 décembre', t: 'Academy devient Linu Games', p: 'Un petit dragon t’accueille à l’ouverture. Ant s’appelle maintenant Colony, et Flèches devient Arrows. Tes parties ne bougent pas.', j: {
     tower: [['m', 'Plus de fenêtres à ouvrir et fermer. Contre la chaleur : stores, clims et toit végétalisé.'], ['c', 'Le toit végétalisé couvre maintenant toutes les terrasses, pas seulement le dernier étage.']] } },
+  { n: 26, d: '29 décembre', t: 'Le Cube, et Tower pas à pas', p: 'Toujours grâce à vos retours.', j: {
+    fleches: [['n', 'Mode Cube, dès le niveau 8 : les flèches s’enroulent sur six faces. Glisse le doigt pour faire tourner.'], ['m', 'Un bouton Modes, en bas : niveaux, défi du jour, Cube et Tournis.']],
+    tower: [['n', 'Nouvelle partie en neuf chapitres : trois pièces pour commencer, puis une nouveauté à la fois, avec Truelle pour t’expliquer.'], ['m', 'Une règle ne compte que deux jours après l’arrivée de ses outils. Ta partie en cours garde tout.'], ['c', 'Une nouvelle pièce se place d’elle-même à un étage que l’ascenseur dessert.']] } },
   { n: 25, d: '29 décembre', t: 'Arrows : tout tient à l’écran', p: 'Grâce à un retour de joueur.', j: {
     fleches: [['m', 'Fini le zoom obligatoire : les grandes grilles tiennent à l’écran. Elles sont plus emmêlées, pas plus grandes.'], ['m', 'On découvre les modes en avançant : défi du jour au niveau 5, Tournis au niveau 10. Si tu y as déjà joué, tu les gardes.']] } },
   { n: 24, d: '29 décembre', t: 'Garde tes parties', p: 'Nouveau bouton en haut : connecte-toi avec Google (15 ans ou plus) pour retrouver tes parties sur un autre téléphone. Jusqu’à 3 joueurs par compte. Sans compte, rien ne change.', j: {} },

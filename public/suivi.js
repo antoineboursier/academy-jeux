@@ -1,7 +1,7 @@
 // Suivi anonyme (claude/plan-suivi-joueurs-academy.md, niveau A). Ni nom, ni e-mail, ni position, ni outil tiers.
 // Rien n'est mesuré tant que URL et CLE sont vides, ni sur la version Test, ni par un robot.
 {
-const URL_ = 'https://jacbrklhloenihpciarw.supabase.co', CLE = 'sb_publishable_s9lfVI8lnQBWeSEMpGEfFQ_zx8T_2pI', SITE = 'academy-jeux.vercel.app', V = '26';
+const URL_ = 'https://jacbrklhloenihpciarw.supabase.co', CLE = 'sb_publishable_s9lfVI8lnQBWeSEMpGEfFQ_zx8T_2pI', SITE = 'academy-jeux.vercel.app', V = '27';
 const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };
 const essai = mem('academy-suivi-essai'), url = essai || URL_;
 const actif = !!url && (!!essai || location.hostname === SITE && !navigator.webdriver);
@@ -58,14 +58,14 @@ if (actif) {
   Kit.modal = function (titre, ...r) { if (titre !== MOI) note('fenetre', { t: net(titre) }); return modal.call(this, titre, ...r); };
   Kit.menu = function (sub, groupes) { return menu.call(this, sub, () => [...groupes().map(([t, l]) => [t, l.map(o => ({ ...o, f: () => { note('settings_change', { o: net(o.t) }); o.f(); } }))]), ['Vie privée', [{ i: 'eye', t: 'Ce que le jeu retient', f: info }]]]); };
   let pas = 0;
-  Kit.tuto = function (who, steps, end) { pas = 0; return tuto.call(this, who, steps, () => { note('tuto_done'); end?.(); }); };
-  Kit.tutoOff = function (said) { if (said && this.tu) note('tuto_skip', { pas: this.tu.i }); return tutoOff.call(this, said); };
+  Kit.tuto = function (who, steps, end) { pas = 0; return tuto.call(this, who, steps, () => { if (!steps.mini) note('tuto_done'); end?.(); }); };
+  Kit.tutoOff = function (said) { if (said && this.tu && !this.tu.steps.mini) note('tuto_skip', { pas: this.tu.i }); return tutoOff.call(this, said); };
 
   // Progression : un relevé quand elle change
   const tranche = n => n < 0 ? -1 : n < 1e4 ? 0 : n < 5e4 ? 1 : n < 2e5 ? 2 : n < 1e6 ? 3 : 4;
   const RELEVE = {
     hospital: () => [S.year, { etape: S.year, jour: S.day, gueris: S.st.cured, diplomes: S.st.grad, perdus: S.st.lost, reputation: Math.round(S.rep), salles: S.rooms.length, equipe: S.staff.length, caisse: tranche(S.money), pct: Math.round(100 * YEARS[S.year].g.reduce((a, [, f]) => { const [x, y] = f(); return a + Math.min(1, x / y); }, 0) / (YEARS[S.year].g.length || 1)) }],
-    tower: () => [S.rank, { etoiles: S.rank, jour: S.day, etudiants: nStu(), etages: floors().length, moral: Math.round(S.ppl.filter(p => !p.v).reduce((a, p) => a + p.sat, 0) / (nStu() || 1)), pieces: S.rooms.length, caisse: tranche(S.money) }],
+    tower: () => [`${S.rank}.${S.ch}`, { etoiles: S.rank, chapitre: S.ch, jour: S.day, etudiants: nStu(), etages: floors().length, moral: Math.round(S.ppl.filter(p => !p.v).reduce((a, p) => a + p.sat, 0) / (nStu() || 1)), pieces: S.rooms.length, caisse: tranche(S.money) }],
     ant: () => [S.year, { saison: S.year, jour: S.day, fourmis: S.ants.length, chambres: S.ch.length, pertes: S.st.lost, reserves: Math.round(S.food), faim: S.hungry ? 1 : 0, raids: S.st.raids || 0 }],
     fleches: () => [`${S.lvl}.${S.tlvl}.${S.clvl}.${S.st.won}.${S.miss}`, { gouttes: S.life, ratees: S.miss, restantes: rest(), niveau: S.lvl, tournis: S.tlvl, cube: S.clvl, grilles: S.st.won, etoiles: S.st.stars || 0, temps: S.sec, mode: S.mode }],
     sudoku: () => { const n = Object.values(S.st.dif).reduce((a, x) => a + x.n, 0); return [`${n}.${S.err}`, { restantes: S.p ? S.val.filter((v, i) => v !== S.sol[i]).length : 0, grilles: n, niveau: S.dif, temps: S.sec, erreurs: S.err, indice: S.help, fortes: S.deep || 0 }]; }
@@ -75,7 +75,7 @@ if (actif) {
     if (document.querySelector('#title:not([hidden])')) return; let r; try { r = RELEVE[JEU]?.(); } catch { return; } if (!r) return;
     if (fin || r[0] !== cle || performance.now() - dernier > 180000) { cle = r[0]; dernier = performance.now(); note('progres', r[1]); }
   }
-  setInterval(() => { if (document.hidden) return; if (Kit.tu && Kit.tu.i !== pas) note('tuto_step', { pas: pas = Kit.tu.i }); releve(); }, 2000);
+  setInterval(() => { if (document.hidden) return; if (Kit.tu && !Kit.tu.steps.mini && Kit.tu.i !== pas) note('tuto_step', { pas: pas = Kit.tu.i }); releve(); }, 2000);
 
   // La page qui explique, et l'interrupteur
   const MOI = 'Ce que le jeu retient';
