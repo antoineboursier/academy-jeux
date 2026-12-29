@@ -1,6 +1,8 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 31, d: '29 décembre', t: 'Sudoku : des notes plus nettes', p: 'Grâce à un retour de joueur.', j: {
+    sudoku: [['c', 'Les notes au crayon sont un peu plus petites et ne sont plus coupées au bord des cases.']] } },
   { n: 30, d: '29 décembre', t: 'Des mises à jour plus légères', p: 'L’app ne retélécharge plus que ce qui a changé. Elle mesure aussi sa fluidité, sans savoir qui tu es, pour qu’on corrige ce qui rame.', j: {} },
   { n: 29, d: '29 décembre', t: 'Tes parties, mieux gardées', p: 'Se déconnecter ne retire plus tes parties de l’appareil. En te reconnectant, tu les retrouves toutes seules. Et si tu recommences par erreur, « Retrouver une ancienne partie » t’attend dans Mon compte, en haut de l’accueil.', j: {} },
   { n: 28, d: '29 décembre', t: 'Hospital et Colony, pas à pas', p: 'Comme Tower : on commence petit, et le reste arrive en jouant.', j: {
