@@ -1,6 +1,8 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 23, d: '29 décembre', t: 'Tower : faire les comptes', j: {
+    tower: [['n', 'Dans Construire, un ×18 près de chaque icône dit combien tu en as déjà, ×0 ce qui te manque.'], ['n', 'Suivi, Comptes : le bilan d’hier en grand, recettes, charges et moyenne sur 7 jours. Le gain par jour s’affiche aussi en haut.']] } },
   { n: 22, d: '28 décembre', t: 'Pour améliorer les jeux', p: 'Academy note désormais le temps joué, les boutons utilisés, les refus, les pannes et la progression. Jamais ton nom ni ton e-mail. Tu peux voir le détail et couper ce suivi avec « Ce que le jeu retient », en bas de l’accueil ou dans Réglages.', j: {} },
   { n: 21, d: '28 décembre', t: 'Vos retours de test', j: {
     fleches: [['n', 'Mode Tournis (dans Réglages) : les flèches pivotent, avancent et se retournent. Il reste toujours une sortie.'], ['n', 'Des étoiles, ton temps et tes records à chaque grille. Tu choisis où commencer.'], ['m', 'La flèche qui gêne se montre. Retoucher une flèche rouge ne coûte plus de goutte.']],
