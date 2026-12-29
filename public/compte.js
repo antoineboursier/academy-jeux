@@ -38,22 +38,27 @@ const Compte = {
   async zip(s) { if (!self.CompressionStream) return { s }; const b = await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); return { z: await new Promise(k => { const f = new FileReader(); f.onload = () => k(f.result.split(',')[1]); f.readAsDataURL(b); }) }; },
   async clair(r) { if (r.s) return r; const s = await new Response(new Blob([Uint8Array.from(atob(r.z), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); return { t: r.t, l: r.l, s }; },
   vu(jeu, t) { const o = this.mem('academy-sync') || {}; o[jeu] = t; this.mem('academy-sync', o); },
-  async envoyer(jeu, r, fin) {
-    const p = this.c?.profil?.id; if (!p) return; const corps = JSON.stringify({ profil: p, jeu, t: r.t, appareil: this.appareil(), rec: { t: r.t, l: r.l, ...await this.zip(r.s) } });
+  // Ce que le joueur a déjà tranché : la version en ligne qu'il a écartée. On ne la lui repropose pas.
+  refuser(jeu, t) { const o = this.mem('academy-refus') || {}; o[jeu] = t; this.mem('academy-refus', o); },
+  async envoyer(jeu, r, fin) { // academy-sync est noté avant l'envoi : la page peut se fermer avant la réponse
+    const p = this.c?.profil?.id; if (!p) return; if (this.mem('academy-sync')?.[jeu] === undefined) this.vu(jeu, 0);
+    const corps = JSON.stringify({ profil: p, jeu, t: r.t, appareil: this.appareil(), rec: { t: r.t, l: r.l, ...await this.zip(r.s) } });
     await this.api('saves?on_conflict=profil,jeu', 'POST', corps, { Prefer: 'resolution=merge-duplicates,return=minimal' }, { keepalive: !!fin && corps.length < 60000 }); if (this.c?.profil?.id === p) this.vu(jeu, r.t);
   },
   // Deux sens : ce qui n'a bougé que d'un côté est recopié ; ce qui a bougé des deux côtés est demandé au joueur.
   async sync(demander) {
-    const p = this.c?.profil?.id; if (!p) return 'sans'; const l = await this.api(`saves?profil=eq.${p}&select=jeu,t,rec`), sy = this.mem('academy-sync') || {}, duel = [];
+    const p = this.c?.profil?.id; if (!p) return 'sans'; const l = await this.api(`saves?profil=eq.${p}&select=jeu,t,rec,appareil`), sy = this.mem('academy-sync') || {}, duel = [];
     for (const jeu of this.JEUX) {
       const loc = this.mem(jeu), a = loc?.s ? loc : null, d = l.find(x => x.jeu === jeu); if (!a && !d || a && d && a.t === d.t) { if (d) this.vu(jeu, d.t); continue; }
-      if (!d || a && d.t === sy[jeu]) await this.envoyer(jeu, a); else if (!a || a.t === sy[jeu]) { await Secours.ranger(jeu, a); this.mem(jeu, await this.clair(d.rec)); this.vu(jeu, d.t); } else duel.push([jeu, a, d]);
+      // Écrite en dernier par cet appareil, ou déjà écartée par le joueur : ce n'est pas une autre partie, on ne demande rien
+      const mienne = a && d && d.appareil === this.appareil() && sy[jeu] !== undefined, ecartee = a && d && this.mem('academy-refus')?.[jeu] === d.t;
+      if (!d || ecartee || a && d.t === sy[jeu] || mienne && a.t > d.t) await this.envoyer(jeu, a); else if (!a || mienne || a.t === sy[jeu]) { await Secours.ranger(jeu, a); this.mem(jeu, await this.clair(d.rec)); this.vu(jeu, d.t); } else duel.push([jeu, a, d]);
     }
-    for (const [jeu, a, d] of duel) { const choix = await demander(jeu, a, d.rec); if (choix === 'ici') await this.envoyer(jeu, a); else if (choix === 'ligne') { await Secours.ranger(jeu, a); this.mem(jeu + '-avant', a); this.mem(jeu, await this.clair(d.rec)); this.vu(jeu, d.t); } else return 'attente'; }
+    for (const [jeu, a, d] of duel) { const choix = await demander(jeu, a, d.rec); if (choix === 'ici') { this.refuser(jeu, d.t); await this.envoyer(jeu, a); } else if (choix === 'ligne') { await Secours.ranger(jeu, a); this.mem(jeu + '-avant', a); this.mem(jeu, await this.clair(d.rec)); this.vu(jeu, d.t); } else return 'attente'; }
     return 'ok';
   },
   async ranger() { for (const j of this.JEUX) await Secours.ranger(j, this.mem(j)); }, // copie de tout, au nom du joueur dont ce sont les parties
-  vider() { for (const j of this.JEUX) this.mem(j, null), this.mem(j + '-avant', null); this.mem('academy-sync', null); },
+  vider() { for (const j of this.JEUX) this.mem(j, null), this.mem(j + '-avant', null); this.mem('academy-sync', null); this.mem('academy-refus', null); },
   // Un numéro de suivi neuf par joueur ; relié au pseudo seulement avec l'accord
   async lier(p) { const id = this.uuid(); this.mem('academy-suivi-id', { id, t: Date.now() }); if (p?.suivi) await this.api('suivi_liens', 'POST', { visiteur: id, profil: p.id }, { Prefer: 'return=minimal' }).catch(() => {}); },
   async choisir(p) { this.c = { ...this.c, profil: { id: p.id, pseudo: p.pseudo, suivi: p.suivi } }; this.mem('academy-proprio', p.id); await this.lier(p); },
@@ -63,7 +68,7 @@ const Compte = {
     if (self.claude || !this.c?.profil || this.c.perdu) return; let garde = null, dernier = 0, min = 0; const moi = this;
     const partir = async fin => { if (!garde) return; const [jeu, r] = garde; garde = null; dernier = Date.now(); clearTimeout(min); min = 0; try { await moi.envoyer(jeu, r, fin); } catch { garde ??= [jeu, r]; } };
     const doc = jeu => ({
-      async get() { const l = await moi.api(`saves?profil=eq.${moi.c.profil.id}&jeu=eq.${jeu}&select=t,rec`), d = l[0] && await moi.clair(l[0].rec); return { exists: !!d, data: () => d, metadata: {} }; },
+      async get() { const l = await moi.api(`saves?profil=eq.${moi.c.profil.id}&jeu=eq.${jeu}&select=t,rec`), d = l[0] && l[0].t !== moi.mem('academy-refus')?.[jeu] && await moi.clair(l[0].rec); return { exists: !!d, data: () => d, metadata: {} }; },
       async set(r) { garde = [jeu, r]; const reste = dernier + 60000 - Date.now(); if (reste <= 0 || document.hidden) await partir(document.hidden); else min ||= setTimeout(partir, reste); } // une fois par minute au plus, et en quittant
     });
     addEventListener('visibilitychange', () => document.hidden && setTimeout(() => partir(true))); addEventListener('online', () => partir());

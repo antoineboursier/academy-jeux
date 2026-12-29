@@ -203,7 +203,9 @@ const Kit = {
     this.G = G; const S = this.store, app = document.documentElement.dataset.app; let playing = false, base = 0; S.label = o => G.resume(o);
     const save = f => { if (playing && !G.over?.()) S.put(G.dump(), f); };
     const parse = r => { try { return JSON.parse(r.s); } catch { return null; } };
-    const start = rec => { const o = rec && parse(rec); base = rec?.t || 0; if (o) G.load(o); else { Secours.ranger(S.key, S.best()); G.fresh(); if (S.state !== 'attente') S.allow = true; } playing = true; S.allow = S.state !== 'attente'; $('#title').hidden = true; $('#hud').hidden = $('#bar').hidden = false; this.close(); this.setSpeed(1); this.tutoOff(); G.started?.(!!o); save(); };
+    // Le choix fait ici vaut aussi pour l'accueil : version en ligne reprise, ou écartée
+    const tranche = (c, prise) => { if (typeof Compte !== 'undefined') prise ? Compte.vu(S.key, c.t) : Compte.refuser(S.key, c.t); };
+    const start = rec => { const o = rec && parse(rec), c = S.cloud; if (c && rec === c) tranche(c, true); else if (c && c.t > (rec?.t || 0)) tranche(c); base = rec?.t || 0; if (o) G.load(o); else { Secours.ranger(S.key, S.best()); G.fresh(); if (S.state !== 'attente') S.allow = true; } playing = true; S.allow = S.state !== 'attente'; $('#title').hidden = true; $('#hud').hidden = $('#bar').hidden = false; this.close(); this.setSpeed(1); this.tutoOff(); G.started?.(!!o); save(); };
     this.restart = () => { save(); Secours.ranger(S.key, S.local()); this.tutoOff(); G.fresh(); G.started?.(false); this.close(); save(true); this.setSpeed(1); };
     this.saveNow = () => save(true);
     const title = () => {
@@ -212,7 +214,7 @@ const Kit = {
     };
     S.onCloud = () => {
       if (!playing) return title();
-      if (S.cloud && S.cloud.t > base) { const o = parse(S.cloud), c = S.cloud; if (o) return this.modal('Partie plus récente trouvée', `<p>Une partie jouée sur un autre appareil est plus avancée : ${esc(G.resume(o))}.</p>`, [['Reprendre celle-là', () => { G.load(o); base = c.t; S.allow = true; G.started?.(true); }, 'go'], ['Garder celle en cours', () => { S.allow = true; }]]); }
+      if (S.cloud && S.cloud.t > base) { const o = parse(S.cloud), c = S.cloud; if (o) return this.modal('Partie plus récente trouvée', `<p>Une partie jouée sur un autre appareil est plus avancée : ${esc(G.resume(o))}.</p>`, [['Reprendre celle-là', () => { tranche(c, true); G.load(o); base = c.t; S.allow = true; G.started?.(true); }, 'go'], ['Garder celle en cours', () => { tranche(c); base = c.t; S.allow = true; save(true); }]]); }
       S.allow = true;
     };
     if (app) { // dans l'app : retour au menu, avec sauvegarde
