@@ -1,6 +1,7 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 36, d: '30 décembre', t: 'Peux-tu les battre ?', p: 'Dans Arrows et Sudoku, quand au moins 10 joueurs ont fini une grille, leur temps s’affiche pour que tu le défies.', j: {} },
   { n: 35, d: '30 décembre', t: 'Aller droit au but', p: '', j: {
     hospital: [['m', 'Dans Objectifs, « Voir » mène à ce qui manque.']],
     tower: [['m', 'L’œil arrive un jour après la cantine, pour ne pas tout découvrir d’un coup.']],
