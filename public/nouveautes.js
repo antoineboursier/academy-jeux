@@ -1,6 +1,10 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 35, d: '30 décembre', t: 'Aller droit au but', p: '', j: {
+    hospital: [['m', 'Dans Objectifs, « Voir » mène à ce qui manque.']],
+    tower: [['m', 'L’œil arrive un jour après la cantine, pour ne pas tout découvrir d’un coup.']],
+    ant: [['m', 'Dans Objectifs, « Voir » mène à la bonne chambre ou à la défense.']] } },
   { n: 34, d: '30 décembre', t: 'Grâce à vos parties d’essai', p: 'Des blocages levés, des consignes plus courtes et des explications là où il en manquait.', j: {
     hospital: [['c', 'Le guide ne reprend plus la salle que tu es en train de poser.'], ['m', 'Ouvre plus tôt. Une salle dit ce qui lui manque, et quoi faire quand la file s’allonge.']],
     tower: [['c', 'Plus de « Touche Construire » après la construction.'], ['m', 'On sait quand arrive la pièce demandée par une étoile. Les impôts attendent quelques jours.']],
