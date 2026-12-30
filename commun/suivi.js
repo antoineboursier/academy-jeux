@@ -111,12 +111,12 @@ if (actif) {
       let x; try { x = grille(); } catch {} if (!x || document.hidden) return;
       const [g, niveau, sec] = x, c = g + '|' + niveau, d = await chercher(g, niveau);
       if (!d || dit.has(c) || sec > 10 || !document.querySelector('#modal').hidden) return;
-      dit.add(c); Kit.toast(`${d.n} joueurs l’ont fini, la moitié en moins de ${duree(d.med)}. Peux-tu les battre ?`);
+      dit.add(c); Kit.toast(g === 'libre' ? `À ce niveau, la moitié des ${d.n} joueurs finit en moins de ${duree(d.med)}. Peux-tu faire mieux ?` : `${d.n} joueurs l’ont fini, la moitié en moins de ${duree(d.med)}. Peux-tu les battre ?`);
     }, 2000);
     // La phrase de la fenêtre de victoire, d'après les chiffres reçus pendant la grille
     window.Defi = (g, niveau, t) => {
       const d = vus[g + '|' + niveau]; if (!d) return '';
-      return `<p><b>${t < d.min ? 'Meilleur temps de tous les joueurs !' : t <= d.top ? 'Dans les 10 % les plus rapides !' : t < d.med ? 'Plus rapide que la moitié des joueurs.' : `${d.n} joueurs l’ont fini, la moitié en moins de ${duree(d.med)}.`}</b></p>`;
+      return `<p><b>${g !== 'libre' && t < d.min ? 'Meilleur temps de tous les joueurs !' : t <= d.top ? 'Dans les 10 % les plus rapides !' : t < d.med ? 'Plus rapide que la moitié des joueurs.' : g === 'libre' ? `À ce niveau, la moitié des joueurs finit en moins de ${duree(d.med)}.` : `${d.n} joueurs l’ont fini, la moitié en moins de ${duree(d.med)}.`}</b></p>`;
     };
   }
 
