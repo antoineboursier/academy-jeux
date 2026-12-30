@@ -1,6 +1,7 @@
 // Journal des mises à jour, la plus récente en premier. À compléter à chaque mise en ligne : n augmente de 1.
 // Genres : n = nouveau, m = amélioré, c = corrigé
 const NEWS = [
+  { n: 35, d: '30 décembre', t: 'Peux-tu les battre ?', p: 'Dans Arrows et Sudoku, quand au moins 10 joueurs ont fini une grille, leur temps s’affiche pour que tu le défies.', j: {} },
   { n: 34, d: '30 décembre', t: 'Grâce à vos parties d’essai', p: 'Des blocages levés, des consignes plus courtes et des explications là où il en manquait.', j: {
     hospital: [['c', 'Le guide ne reprend plus la salle que tu es en train de poser.'], ['m', 'Ouvre plus tôt. Une salle dit ce qui lui manque, et quoi faire quand la file s’allonge.']],
     tower: [['c', 'Plus de « Touche Construire » après la construction.'], ['m', 'On sait quand arrive la pièce demandée par une étoile. Les impôts attendent quelques jours.']],

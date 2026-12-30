@@ -93,6 +93,33 @@ if (actif) {
   // Grille réussie : notée à la victoire, avant que le jeu remette le chrono à zéro (un « progres » avec fin: 1)
   window.Reussite = d => note('progres', { fin: 1, ...d });
 
+  // Temps à battre (supabase/defis.sql) : le serveur ne répond qu'à partir de 10 joueurs. Sans réponse, rien ne s'affiche.
+  if (JEU === 'fleches' || JEU === 'sudoku') {
+    const vus = {}, duree = s => s < 60 ? `${s} s` : `${Math.ceil(s / 60)} min`;
+    const chercher = async (g, niveau) => {
+      const c = g + '|' + niveau; if (c in vus || !navigator.onLine) return vus[c]; vus[c] = null;
+      try { const r = await fetch(url + '/rest/v1/rpc/defi', { method: 'POST', headers: { apikey: CLE, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_jeu: JEU, p_g: g, p_niveau: niveau }) }); if (r.ok) vus[c] = await r.json(); else delete vus[c]; } catch { delete vus[c]; }
+      return vus[c];
+    };
+    const grille = () => {
+      if (document.querySelector('#title:not([hidden])')) return;
+      if (JEU === 'sudoku') return S.p && !S.over ? [S.day ? 'd' + S.day : 'libre', S.dif, S.sec] : null;
+      return [S.mode === 2 ? 'c' + S.clvl : S.mode ? 't' + S.tlvl : S.day ? 'd' + S.day : 'n' + S.lvl, '', S.sec];
+    };
+    const dit = new Set();
+    setInterval(async () => {
+      let x; try { x = grille(); } catch {} if (!x || document.hidden) return;
+      const [g, niveau, sec] = x, c = g + '|' + niveau, d = await chercher(g, niveau);
+      if (!d || dit.has(c) || sec > 10 || !document.querySelector('#modal').hidden) return;
+      dit.add(c); Kit.toast(`${d.n} joueurs l’ont fini, la moitié en moins de ${duree(d.med)}. Peux-tu les battre ?`);
+    }, 2000);
+    // La phrase de la fenêtre de victoire, d'après les chiffres reçus pendant la grille
+    window.Defi = (g, niveau, t) => {
+      const d = vus[g + '|' + niveau]; if (!d) return '';
+      return `<p><b>${t < d.min ? 'Meilleur temps de tous les joueurs !' : t <= d.top ? 'Dans les 10 % les plus rapides !' : t < d.med ? 'Plus rapide que la moitié des joueurs.' : `${d.n} joueurs l’ont fini, la moitié en moins de ${duree(d.med)}.`}</b></p>`;
+    };
+  }
+
   // La page qui explique, et l'interrupteur
   const MOI = 'Ce que le jeu retient';
   function info() {
